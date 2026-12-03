@@ -1,24 +1,17 @@
-import { useId } from "react";
+import Image from "next/image";
 
-// Vector recreation of the AUROZEN "A" mark. Colors follow the active theme (see --logo-* tokens).
+// Brand mark: chrome "A" tile (public/logo-mark.png, generated from the favicon).
 export function LogoMark({ size = 32 }: { size?: number }) {
-  const id = useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden fill="none">
-      <defs>
-        <linearGradient id={`g${id}`} x1="10" y1="0" x2="90" y2="100" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: "var(--logo-a)" }} />
-          <stop offset="0.5" style={{ stopColor: "var(--logo-b)" }} />
-          <stop offset="1" style={{ stopColor: "var(--logo-c)" }} />
-        </linearGradient>
-      </defs>
-      <path
-        fillRule="evenodd"
-        fill={`url(#g${id})`}
-        d="M41 3H59L97 96H73C70 84 61 74 50 72C39 74 30 84 27 96H3L41 3ZM50 24L67 63C61 60 55 60 51 63V74H49V63C45 60 39 60 33 63L50 24Z"
-      />
-      <path d="M50 30V96" style={{ stroke: "var(--paper)" }} strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
+    <Image
+      src="/logo-mark.png"
+      alt=""
+      width={size}
+      height={size}
+      aria-hidden
+      style={{ borderRadius: Math.round(size * 0.24) }}
+      className="shrink-0 select-none"
+    />
   );
 }
 
