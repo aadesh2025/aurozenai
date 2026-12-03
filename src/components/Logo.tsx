@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-// Brand mark: chrome "A" tile (public/logo-mark.png, generated from the favicon).
+// Brand mark: circular chrome "A" (public/logo-mark.png, generated from the favicon).
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
     <Image
@@ -9,8 +9,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       width={size}
       height={size}
       aria-hidden
-      style={{ borderRadius: Math.round(size * 0.24) }}
-      className="shrink-0 select-none"
+      className="shrink-0 select-none rounded-full"
     />
   );
 }
