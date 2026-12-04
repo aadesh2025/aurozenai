@@ -44,7 +44,7 @@ const errorName = (error: unknown) => error instanceof Error ? error.name : "Unk
 function getTrustedClientIp(request: Request): string | null {
   if (process.env.NODE_ENV !== "production") return "development";
   if (process.env.VERCEL !== "1") return null;
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   return ip && isIP(ip) ? ip : null;
 }
 

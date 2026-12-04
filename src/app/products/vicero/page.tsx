@@ -48,7 +48,7 @@ export default function Page() {
         breadcrumbPath="/products/vicero"
         aside={
           <div className="card reveal overflow-hidden p-2 [animation-delay:150ms]">
-            <Image src="/vicero/light/dashboard.png" alt="The VICERO dashboard: conversations over 30 days, resolution rate, and channel breakdown" width={2160} height={1350} priority sizes="(min-width:1024px) 560px, 100vw" className="h-auto w-full rounded-xl border border-line" />
+            <Image src="/vicero/light/dashboard.png" alt="The VICERO dashboard: conversations over 30 days, resolution rate, and channel breakdown" width={2160} height={1350} preload sizes="(min-width:1024px) 560px, 100vw" className="h-auto w-full rounded-xl border border-line" />
           </div>
         }
       >
