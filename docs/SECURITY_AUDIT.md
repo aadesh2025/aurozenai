@@ -1,7 +1,7 @@
 # AUROZEN AI Security Audit
 
-**Assessment date:** 2026-12-05  
-**Production site:** <https://aurozenai.com>  
+- **Assessment date:** 2026-12-05
+- **Production site:** <https://aurozenai.com>
 **Scope:** Next.js application source, dependency tree, tracked source for common credential patterns, and production homepage response. This is a configuration and source review, not a penetration test.
 
 ## Executive summary
