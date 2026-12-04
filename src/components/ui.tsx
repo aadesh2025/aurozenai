@@ -113,13 +113,16 @@ export const Bullets = ({ items, single = false }: { items: string[]; dark?: boo
   </ul>
 );
 
-export const Card = ({ href, title, text, className = "" }: { href: string; title: string; text?: string; className?: string }) => (
-  <SpotLink href={href} className={`group flex flex-col p-6 ${className}`}>
-    <h3 className="text-lg font-medium text-ink">{title}</h3>
-    {text && <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{text}</p>}
-    <span className="mt-auto pt-6 text-sm text-muted transition-colors group-hover:text-accent">Learn more →</span>
-  </SpotLink>
-);
+export const Card = ({ href, title, text, className = "", headingLevel = 3 }: { href: string; title: string; text?: string; className?: string; headingLevel?: 2 | 3 }) => {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <SpotLink href={href} className={`group flex flex-col p-6 ${className}`}>
+      <Heading className="text-lg font-medium text-ink">{title}</Heading>
+      {text && <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{text}</p>}
+      <span className="mt-auto pt-6 text-sm text-muted transition-colors group-hover:text-accent">Learn more →</span>
+    </SpotLink>
+  );
+};
 
 export function PhaseStrip({ dark = true }: { dark?: boolean }) {
   void dark;
