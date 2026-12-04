@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const SCRIPT = [
   { who: "Agent", text: "Thanks for calling Northside Clinic. How can I help?" },
@@ -11,14 +12,17 @@ const SCRIPT = [
   { who: "Agent", text: "Done. You're booked for Tuesday at nine, and a confirmation is on its way. Anything else?" },
 ];
 const TOOLS = ["", "intent: reschedule", "lookup_booking(name, date)", "lookup_booking → found", "get_slots(next_week)", "slot selected", "update_booking() + send_confirmation()"];
+const subscribeSpeechSupport = () => () => {};
+const getSpeechSupport = () => "speechSynthesis" in window;
+const getServerSpeechSupport = () => true;
 
 export function VoiceDemo() {
   const [i, setI] = useState(-1);
   const [playing, setPlaying] = useState(false);
-  const [supported, setSupported] = useState(true);
+  const supported = useSyncExternalStore(subscribeSpeechSupport, getSpeechSupport, getServerSpeechSupport);
   const stop = useRef(false);
 
-  useEffect(() => { setSupported(typeof window !== "undefined" && "speechSynthesis" in window); return () => { window.speechSynthesis?.cancel(); }; }, []);
+  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
 
   function speak(k: number) {
     if (stop.current || k >= SCRIPT.length) { setPlaying(false); return; }
@@ -55,19 +59,19 @@ export function VoiceDemo() {
         <p className="mt-3 text-xs text-muted">{supported ? "Spoken by your browser's built-in voices. A real deployment uses production speech models." : "Your browser has no speech synthesis; showing captions only."}</p>
         <ol className="mt-5 space-y-2" aria-live="polite">
           {SCRIPT.map((l, k) => (
-            <li key={k} className={`rounded-2xl px-4 py-2.5 text-sm transition-all ${k === i ? "bg-ink text-paper" : k < i ? "bg-ink/[0.06] text-ink/70" : "text-ink/25"} ${l.who === "Caller" ? "ml-8" : "mr-8"}`}>
-              <span className="mr-2 font-mono text-xs opacity-60">{l.who}</span>{l.text}
+            <li key={k} className={`rounded-2xl px-4 py-2.5 text-sm transition-all ${k === i ? "bg-ink text-paper" : k < i ? "bg-ink/[0.06] text-ink/70" : "text-muted"} ${l.who === "Caller" ? "ml-8" : "mr-8"}`}>
+              <span className="mr-2 font-mono text-xs">{l.who}</span>{l.text}
             </li>
           ))}
         </ol>
       </div>
       <aside className="theme-dark rounded-3xl p-5 font-mono text-xs leading-relaxed" aria-label="What the system does">
-        <p className="text-ink/50">system log (simulated)</p>
+        <p className="text-muted">system log (simulated)</p>
         <ul className="mt-3 space-y-2">
           {TOOLS.slice(0, Math.max(i + 1, 0)).map((t, k) => t && <li key={k} className="reveal text-accent">› {t}</li>)}
-          {i < 0 && <li className="text-ink/40">waiting for call…</li>}
+          {i < 0 && <li className="text-muted">waiting for call…</li>}
         </ul>
-        <p className="mt-6 border-t border-line pt-3 text-ink/45">Fictional business and caller. No real calendar is changed.</p>
+        <p className="mt-6 border-t border-line pt-3 text-muted">Fictional business and caller. No real calendar is changed.</p>
       </aside>
     </div>
   );

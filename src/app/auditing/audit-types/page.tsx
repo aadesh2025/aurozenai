@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { PRICING } from "@/lib/site";
 import { Btn, FinalCta, Hero, Section } from "@/components/ui";
 
-export const metadata: Metadata = { alternates: { canonical: "/auditing/audit-types" }, title: "AI Audit Types" };
+export const metadata: Metadata = createPageMetadata({
+  pathname: "/auditing/audit-types",
+  title: "AI Audit Types",
+  description: "Compare AI readiness audits, AI systems audits, and automation opportunity audits: who each is for, what it examines, and what you receive.",
+});
 
 const AUDITS = [
   { n: "AI Readiness Audit", who: "Businesses deciding whether to adopt AI.", needs: "Process descriptions, system list, data overview.", examines: "Processes, data, systems, organizational readiness.", gets: "Findings, risks, and initial priorities.", out: "Implementation and certification." },
@@ -13,7 +18,7 @@ const AUDITS = [
 export default function AuditTypes() {
   return (
     <>
-      <Hero title="AI Audit Types" text="Choose the audit that fits your situation. Scope is defined per engagement." trail={[["Consulting & Auditing"], ["Audit Types"]]}>
+      <Hero title="AI Audit Types" text="Choose the audit that fits your situation. Scope is defined per engagement." trail={[["Consulting & Auditing"], ["Audit Types"]]} breadcrumbPath="/auditing/audit-types">
         <Btn href="/start-project">Choose an Audit</Btn>
         {PRICING.audit && <span className="self-center font-mono text-sm text-accent">Starting at {PRICING.audit}</span>}
       </Hero>

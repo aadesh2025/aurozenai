@@ -34,12 +34,12 @@ export function RoiCalculator() {
       <div className="theme-dark relative overflow-hidden rounded-3xl p-8">
         <p className="text-sm text-ink/55">With your assumptions</p>
         <p className="mt-2 font-display text-7xl leading-none text-ink">{saved.toFixed(1)}<span className="ml-2 font-sans text-lg text-ink/50">hours / week</span></p>
-        <p className="mt-3 text-ink/70">About {Math.round(month)} hours a month of manual work could move off your team's plate.</p>
+        <p className="mt-3 text-ink/70">About {Math.round(month)} hours a month of manual work could move off your team&apos;s plate.</p>
         <div className="mt-8">
-          <div className="flex justify-between text-xs text-ink/50"><span>Share of the team's weekly capacity</span><span>{ftePct}%</span></div>
+          <div className="flex justify-between text-xs text-ink/50"><span>Share of the team&apos;s weekly capacity</span><span>{ftePct}%</span></div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${ftePct}%` }} /></div>
         </div>
-        <p className="mt-8 text-xs text-ink/45">An illustration of your own inputs, not a prediction, guarantee, or quote.</p>
+        <p className="mt-8 text-xs text-muted">An illustration of your own inputs, not a prediction, guarantee, or quote.</p>
         <Link href="/book-consultation" className="mt-5 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper">Test this in a consultation</Link>
       </div>
     </div>

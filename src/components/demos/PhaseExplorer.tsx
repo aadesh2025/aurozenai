@@ -25,7 +25,7 @@ export function PhaseExplorer() {
         <ol className="relative flex justify-between">
           {PHASES.map((x, k) => (
             <li key={x.name}>
-              <button onClick={() => setI(k)} aria-current={k === i} className="group flex flex-col items-center gap-2">
+              <button onClick={() => setI(k)} aria-label={`Go to ${x.name} phase`} aria-current={k === i} className="group flex flex-col items-center gap-2">
                 <span className={`h-[23px] w-[23px] rounded-full border-2 transition-all ${k <= i ? "border-accent bg-accent" : "border-line bg-paper"} ${k === i ? "scale-125" : ""}`} />
                 <span className={`hidden text-xs sm:block ${k === i ? "text-ink" : "text-muted"}`}>{x.name}</span>
               </button>

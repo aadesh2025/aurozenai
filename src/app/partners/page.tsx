@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Btn, Hero, Section, Pill, Rail } from "@/components/ui";
 import { CompensationDisclosure, RoleBrowser, RoleCard, RoleMatcher, Schedules } from "@/components/partners/PartnerHub";
 import { FaqList } from "@/components/FaqList";
 import { ROLES } from "@/lib/partners";
 
-export const metadata: Metadata = { alternates: { canonical: "/partners" },
+export const metadata: Metadata = createPageMetadata({
+  pathname: "/partners",
   title: "Partner With Us",
   description: "Join AUROZEN AI as a sales partner, business developer, or AI specialist. Flexible, performance-based collaboration with transparent terms.",
-};
+});
 
 const WHY = ["Work on practical AI and automation problems for real businesses", "Collaborate with people across business and technical disciplines", "Build experience through clearly scoped responsibilities", "Contribute remotely and flexibly where the role allows", "Show your reliability and results", "Possibly grow into a deeper long-term partnership"];
 const STEPS = [["Apply", "Tell us your skills, availability, and expectations."], ["Review", "We read every application by hand."], ["Conversation", "We talk about the role, scope, and fit."], ["Agree terms", "Responsibilities and compensation are agreed in writing before work starts."], ["Start", "Onboarding with a clearly scoped first task."]];
@@ -32,6 +34,7 @@ export default function Page() {
         title="Build the next generation of intelligent business systems."
         text="Partner with AUROZEN AI to help businesses adopt AI, automate operations, and build smarter digital systems. We are putting together sales professionals, business partners, developers, and AI specialists."
         trail={[["Company"], ["Partner With Us"]]}
+        breadcrumbPath="/partners"
         aside={
           <div className="card p-7">
             <Pill>Honest status</Pill>

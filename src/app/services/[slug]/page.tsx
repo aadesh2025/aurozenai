@@ -7,16 +7,17 @@ import { Btn, Container, FinalCta, Hero, Related } from "@/components/ui";
 import { Toc } from "@/components/Toc";
 import { JsonLd } from "@/components/JsonLd";
 import { FaqList } from "@/components/FaqList";
-import { AutomationBuilder } from "@/components/demos/AutomationBuilder";
+import { DeferredAutomationBuilder } from "@/components/demos/DeferredAutomationBuilder";
 import { AgentDemo } from "@/components/demos/AgentDemo";
 import { RagExplorer } from "@/components/demos/RagExplorer";
 import { VoiceFlow } from "@/components/demos/VoiceFlow";
 import { VoiceDemo } from "@/components/demos/VoiceDemo";
+import { createPageMetadata } from "@/lib/seo";
 
 type P = { params: Promise<{ slug: string }> };
 
 const DEMOS: Record<string, [string, string, React.ReactNode]> = {
-  "ai-automation": ["Build an example workflow", "A browser-only demonstrator. It does not connect to any account or send data.", <AutomationBuilder key="a" />],
+  "ai-automation": ["Build an example workflow", "A browser-only demonstrator. It does not connect to any account or send data.", <DeferredAutomationBuilder key="a" />],
   "ai-agents": ["See an agent handle a task", "Fictional leads and deterministic rules. No customer is contacted.", <AgentDemo key="b" />],
   "rag-knowledge-systems": ["From documents to answers", "Sample documents and local keyword matching. No model is called.", <RagExplorer key="c" />],
   "ai-voice-agents": ["Hear and explore a voice flow", "Spoken by your browser. No phone call or microphone is used.", <div key="d" className="space-y-12"><VoiceDemo /><VoiceFlow /></div>],
@@ -27,7 +28,10 @@ export const generateStaticParams = () => SERVICES.map((s) => ({ slug: s.slug })
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const s = getService(slug);
-  return s ? { title: s.name, description: s.short, alternates: { canonical: `/services/${s.slug}` }, openGraph: { title: s.name, description: s.short, url: `/services/${s.slug}` } } : {};
+  if (!s) return {};
+  const title = s.metaTitle ?? s.name;
+  const description = s.metaDescription ?? s.short;
+  return createPageMetadata({ pathname: `/services/${s.slug}`, title, description });
 }
 
 const H = ({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) => (
@@ -52,7 +56,19 @@ export default async function ServicePage({ params }: P) {
     { id: "faq", label: "Questions" },
   ];
   const ld = [
-    { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, serviceType: s.name, provider: { "@type": "Organization", name: "AUROZEN AI", url: SITE.url }, areaServed: ["US", "GB", "CA", "AU", "EU", "IN"], url: `${SITE.url}/services/${s.slug}` },
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "@id": `${SITE.url}/services/${s.slug}/#service`,
+      name: s.name,
+      description: s.metaDescription ?? s.short,
+      serviceType: s.name,
+      category: "AI consulting and automation",
+      provider: { "@id": `${SITE.url}/#org` },
+      areaServed: SITE.markets.map((m) => ({ "@type": "Country", name: m.name })),
+      url: `${SITE.url}/services/${s.slug}`,
+      mainEntityOfPage: `${SITE.url}/services/${s.slug}`,
+    },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ];
   return (
@@ -62,6 +78,7 @@ export default async function ServicePage({ params }: P) {
         title={s.name}
         text={s.intro}
         trail={[["Services"], [s.name]]}
+        breadcrumbPath={`/services/${s.slug}`}
         aside={
           <aside className="card reveal p-7 [animation-delay:150ms]">
             <h2 className="font-ui text-sm font-medium text-muted">Best suited when</h2>

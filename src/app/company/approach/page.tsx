@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { FinalCta, Hero, Section } from "@/components/ui";
 import { DeploymentExplorer } from "@/components/demos/DeploymentExplorer";
 import { FaqList } from "@/components/FaqList";
 
-export const metadata: Metadata = { alternates: { canonical: "/company/approach" }, description: "How AUROZEN AI evaluates a problem and chooses technology: feasibility, build versus buy, integration, evaluation, deployment.", title: "Our Approach" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/company/approach", title: "Our Approach", description: "How AUROZEN AI evaluates a problem and chooses technology: feasibility, build versus buy, integration, evaluation, deployment." });
 
 const TOPICS = [
   { q: "Business-process analysis", a: "We map how the work happens today, who does it, how often, where it breaks, and what a good outcome looks like. The process is the unit of design, not the model." },
@@ -19,7 +20,7 @@ const TOPICS = [
 export default function Approach() {
   return (
     <>
-      <Hero title="How we decide what to build, and how." text="Our approach to evaluating a problem and choosing technology. Open each topic to see what it means in practice." trail={[["Company"], ["Our Approach"]]} />
+      <Hero title="How we decide what to build, and how." text="Our approach to evaluating a problem and choosing technology. Open each topic to see what it means in practice." trail={[["Company"], ["Our Approach"]]} breadcrumbPath="/company/approach" />
       <Section title="Eight things we work through"><FaqList items={TOPICS} /></Section>
       <Section dark title="Deployment models" lede="Illustrative arrangements. What we can support depends on your project, infrastructure, and security needs.">
         <DeploymentExplorer />

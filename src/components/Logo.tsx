@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-// Brand mark: circular chrome "A" (public/logo-mark.png, generated from the favicon).
+// Brand mark: circular chrome "A" in public/logo-mark.png.
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
     <Image

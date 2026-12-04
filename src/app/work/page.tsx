@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { PROJECTS } from "@/lib/content";
 import { Hero, Section } from "@/components/ui";
 import { SpotLink } from "@/components/Spot";
 
-export const metadata: Metadata = { alternates: { canonical: "/work" }, description: "Reference designs and prototypes from AUROZEN AI, each labeled by status and the data used.", title: "Our Work" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/work", title: "Our Work", description: "Reference designs and prototypes from AUROZEN AI, each labeled by status and the data used." });
 
 export default function Work() {
   return (
     <>
-      <Hero title="Reference designs and prototypes." text="Each piece is labeled by status and by the data it used. We do not publish invented client results." trail={[["Our Work"]]} />
+      <Hero title="Reference designs and prototypes." text="Each piece is labeled by status and by the data it used. We do not publish invented client results." trail={[["Our Work"]]} breadcrumbPath="/work" />
       <Section>
         <div className="grid gap-5 md:grid-cols-2">
           {PROJECTS.map((p) => (

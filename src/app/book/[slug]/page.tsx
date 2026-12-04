@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingFrame } from "@/components/BookingFrame";
 import { SITE } from "@/lib/site";
+import { createPageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => SITE.bookings.map((b) => ({ slug: b.slug }));
@@ -10,7 +11,15 @@ export const generateStaticParams = () => SITE.bookings.map((b) => ({ slug: b.sl
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const b = SITE.bookings.find((x) => x.slug === slug);
-  return b ? { title: b.title, description: b.text, alternates: { canonical: `/book/${b.slug}` } } : {};
+  // Booking pages are thin scheduling utilities. Keep them crawlable but out of the index;
+  // /book-consultation is the indexable page that explains the process.
+  if (!b) return {};
+  return createPageMetadata({
+    pathname: `/book/${b.slug}`,
+    title: b.title,
+    description: b.text,
+    indexable: false,
+  });
 }
 
 const STEPS = ["Pick a time", "Confirm your details", "Get the calendar invite"];

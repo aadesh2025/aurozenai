@@ -5,14 +5,16 @@ import { Btn, FinalCta, Hero, Rail, Section } from "@/components/ui";
 import { FaqList } from "@/components/FaqList";
 import { ViceroTour } from "@/components/demos/ViceroTour";
 import { SITE } from "@/lib/site";
+import { createPageMetadata } from "@/lib/seo";
 
 const APP = SITE.product.appUrl ?? "https://vicero-ai.vercel.app/";
 const base = APP.replace(/\/$/, "");
 
-export const metadata: Metadata = { alternates: { canonical: "/products/vicero" },
+export const metadata: Metadata = createPageMetadata({
+  pathname: "/products/vicero",
   title: "VICERO",
-  description: "VICERO answers customers from your own documents, on your website, WhatsApp and Instagram, shows the source of each answer, and hands over to a person when it is not sure.",
-};
+  description: "VICERO answers customer questions from your documents across web, WhatsApp, and Instagram, cites sources, and hands off uncertain conversations.",
+});
 
 const IDEAS = [
   ["Answers from your documents", "Upload files and web pages. Every reply is written from them and names its source."],
@@ -43,6 +45,7 @@ export default function Page() {
         title="Answer customers from your own documents."
         text="VICERO replies on your website, WhatsApp, and Instagram, shows which passage each answer came from, and hands over to a person when it is not sure. It is our own SaaS platform."
         trail={[["Products"], ["VICERO"]]}
+        breadcrumbPath="/products/vicero"
         aside={
           <div className="card reveal overflow-hidden p-2 [animation-delay:150ms]">
             <Image src="/vicero/light/dashboard.png" alt="The VICERO dashboard: conversations over 30 days, resolution rate, and channel breakdown" width={2160} height={1350} priority sizes="(min-width:1024px) 560px, 100vw" className="h-auto w-full rounded-xl border border-line" />

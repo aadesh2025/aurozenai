@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { NAV } from "@/lib/site";
 import { Hero, Section } from "@/components/ui";
 
-export const metadata: Metadata = { alternates: { canonical: "/sitemap" }, description: "All pages on the AUROZEN AI website.", title: "Sitemap" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/sitemap", title: "Sitemap", description: "All pages on the AUROZEN AI website." });
 
 export default function Page() {
   return (
     <>
-      <Hero title="Sitemap" trail={[["Sitemap"]]} />
+      <Hero title="Sitemap" trail={[["Sitemap"]]} breadcrumbPath="/sitemap" />
       <Section>
         <div className="grid gap-8 md:grid-cols-3">
           {NAV.map((g) => (

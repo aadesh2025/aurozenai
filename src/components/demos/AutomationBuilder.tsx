@@ -27,6 +27,19 @@ const NEEDS: Record<string, string> = {
 };
 const AI_STEPS = ["Classify an inquiry", "Extract document fields", "Generate a summary"];
 
+function Group({ title, kind, current, set }: { title: string; kind: Kind; current: string; set: (v: string) => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">{title}</legend>
+      <div className="flex flex-wrap gap-2">
+        {OPTIONS[kind].map((o) => (
+          <button type="button" key={o} aria-pressed={current === o} onClick={() => set(o)} className={`rounded-full border px-3 py-1.5 text-sm ${current === o ? "border-violet bg-violet text-white" : "border-line bg-surface-2"}`}>{o}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function AutomationBuilder() {
   const [trigger, setTrigger] = useState<string>("");
   const [steps, setSteps] = useState<string[]>([]);
@@ -64,17 +77,6 @@ export function AutomationBuilder() {
   };
   const needs = [trigger, ...steps, action].filter((x) => NEEDS[x]).map((x) => NEEDS[x]);
   const usesAI = steps.some((s) => AI_STEPS.includes(s));
-
-  const Group = ({ title, kind, current, set }: { title: string; kind: Kind; current: string; set: (v: string) => void }) => (
-    <fieldset>
-      <legend className="mb-2 text-sm font-medium">{title}</legend>
-      <div className="flex flex-wrap gap-2">
-        {OPTIONS[kind].map((o) => (
-          <button type="button" key={o} aria-pressed={current === o} onClick={() => set(o)} className={`rounded-full border px-3 py-1.5 text-sm ${current === o ? "border-violet bg-violet text-white" : "border-line bg-surface-2"}`}>{o}</button>
-        ))}
-      </div>
-    </fieldset>
-  );
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">

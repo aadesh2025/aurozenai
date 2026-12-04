@@ -31,7 +31,7 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[15px]">
             {LEGAL.map(([l, h]) => (<li key={h}><Link href={h} className="text-ink/65 transition-colors hover:text-ink">{l}</Link></li>))}
           </ul>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-ink/45">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
             <span>© {SITE.name}. All rights reserved.</span>
             <span className="flex items-center gap-2 font-mono text-[13px]"><span className="h-2 w-2 rounded-full bg-violet" />Systems answering, right now</span>
           </div>

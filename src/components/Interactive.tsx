@@ -58,7 +58,7 @@ export function Assessment() {
           <legend className="mb-2 font-medium">{q.q}</legend>
           <div className="flex flex-wrap gap-2">
             {q.o.map((o) => (
-              <label key={o} className={`cursor-pointer rounded-full border px-4 py-2 text-sm ${a[q.id] === o ? "border-violet bg-violet text-white" : "border-line bg-surface-2"}`}>
+              <label key={o} className={`cursor-pointer rounded-full border px-4 py-2 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${a[q.id] === o ? "border-violet bg-violet text-white" : "border-line bg-surface-2"}`}>
                 <input type="radio" name={q.id} value={o} className="sr-only" onChange={() => setA({ ...a, [q.id]: o })} />
                 {o}
               </label>

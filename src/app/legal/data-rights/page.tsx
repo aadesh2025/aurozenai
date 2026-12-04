@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Legal } from "@/components/Legal";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/legal/data-rights" }, description: "How to make a request about your personal information held by AUROZEN AI: access, correction, deletion, and more.", title: "Data Protection and Privacy Rights" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/legal/data-rights", title: "Data Protection and Privacy Rights", description: "How to make a request about your personal information held by AUROZEN AI: access, correction, deletion, and more." });
 
 export default function Page() {
   return (

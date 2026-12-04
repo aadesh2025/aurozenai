@@ -1,17 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 // Light / dark switch. The initial theme is set before paint by a script in the document head.
+const subscribe = (notify: () => void) => {
+  window.addEventListener("aurozen:theme-change", notify);
+  return () => window.removeEventListener("aurozen:theme-change", notify);
+};
+const getTheme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+const getServerTheme = () => "light";
+
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  }, []);
+  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
   const flip = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch { /* storage unavailable */ }
-    setTheme(next);
+    window.dispatchEvent(new Event("aurozen:theme-change"));
   };
   return (
     <button onClick={flip} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} className={`grid h-10 w-10 place-items-center rounded-full border border-line text-ink/70 transition-colors hover:text-ink ${className}`}>

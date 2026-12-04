@@ -1,16 +1,83 @@
 import type { MetadataRoute } from "next";
 import { SITE, NAV } from "@/lib/site";
 import { ROLES } from "@/lib/partners";
-import { ARTICLES, PROJECTS } from "@/lib/content";
+import { ARTICLES, INDUSTRIES, PROJECTS } from "@/lib/content";
+import { SERVICES } from "@/lib/services";
+
+// Registry of published, canonical, indexable routes. Utility pages, redirects,
+// noindex booking pages, and routes requiring user/account context are excluded.
+const STATIC_ROUTES: string[] = [
+  "/",
+  "/consulting/levels",
+  "/auditing/audit-types",
+  "/partners",
+  "/work",
+  "/insights",
+  "/resources/faq",
+  "/technology-integrations",
+  "/engineering-standards",
+  "/contact",
+  "/legal",
+  "/legal/privacy",
+  "/legal/terms-of-use",
+  "/legal/cookies",
+  "/legal/ai-disclaimer",
+  "/legal/data-rights",
+  "/legal/contact",
+  "/legal/data-processing",
+  "/legal/accessibility",
+];
+
+const EXCLUDED_PATHS = new Set([
+  "/accessibility",
+  "/assessment",
+  "/book-consultation",
+  "/legal/terms",
+  "/partners/apply",
+  "/products/botforge",
+  "/sitemap",
+  "/start-project",
+  "/support",
+]);
+
+const priorityFor = (path: string): number => {
+  if (path === "/") return 1;
+  if (path.startsWith("/services/") || path === "/products/vicero") return 0.9;
+  if (path.startsWith("/industries/")) return 0.8;
+  if (path.startsWith("/legal")) return 0.3;
+  return 0.6;
+};
+
+const changeFrequencyFor = (path: string): "weekly" | "monthly" | "yearly" => {
+  if (path === "/" || path === "/insights") return "weekly";
+  if (path.startsWith("/legal")) return "yearly";
+  return "monthly";
+};
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = new Set<string>(["/", "/start-project", "/legal/privacy", "/legal", "/legal/terms-of-use", "/legal/cookies", "/legal/ai-disclaimer", "/legal/data-rights", "/legal/contact", "/legal/data-processing", "/legal/accessibility"]);
-  NAV.forEach((g) => g.items?.forEach((i) => paths.add(i.href)));
-  ROLES.forEach((r) => paths.add(`/partners/${r.slug}`));
-  SITE.bookings.forEach((b) => paths.add(`/book/${b.slug}`));
-  ARTICLES.forEach((a) => paths.add(`/insights/${a.slug}`));
-  PROJECTS.forEach((p) => paths.add(`/work/${p.slug}`));
-  const now = new Date();
-  const prio = (p: string) => (p === "/" ? 1 : p.startsWith("/services/") || p === "/start-project" || p === "/products/vicero" ? 0.9 : p.startsWith("/legal") || p === "/accessibility" || p === "/sitemap" ? 0.3 : 0.6);
-  return [...paths].map((p) => ({ url: `${SITE.url}${p === "/" ? "" : p}`, lastModified: now, changeFrequency: p === "/" || p === "/insights" ? ("weekly" as const) : ("monthly" as const), priority: prio(p) }));
+  const routes = new Map<string, string | undefined>();
+  const add = (candidate: string, lastModified?: string) => {
+    const path = candidate.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+    if (!path.startsWith("/") || path.startsWith("//")) return;
+    if (path.startsWith("/api/") || path.startsWith("/book/") || EXCLUDED_PATHS.has(path)) return;
+    const currentLastModified = routes.get(path);
+    if (!routes.has(path) || (!currentLastModified && lastModified)) {
+      routes.set(path, lastModified);
+    }
+  };
+
+  STATIC_ROUTES.forEach((path) => add(path));
+  NAV.forEach((group) => group.items?.forEach((item) => add(item.href)));
+  SERVICES.forEach((service) => add(`/services/${service.slug}`));
+  INDUSTRIES.forEach((industry) => add(`/industries/${industry.slug}`));
+  ROLES.forEach((role) => add(`/partners/${role.slug}`));
+  ARTICLES.forEach((article) => add(`/insights/${article.slug}`, article.dateModified));
+  PROJECTS.forEach((project) => add(`/work/${project.slug}`));
+
+  return [...routes].map(([path, lastModified]) => ({
+    url: `${SITE.url}${path === "/" ? "" : path}`,
+    ...(lastModified ? { lastModified } : {}),
+    changeFrequency: changeFrequencyFor(path),
+    priority: priorityFor(path),
+  }));
 }

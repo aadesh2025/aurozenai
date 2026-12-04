@@ -3,7 +3,7 @@ import { Inter, Instrument_Serif, Space_Grotesk, JetBrains_Mono } from "next/fon
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { CommandPalette } from "@/components/CommandPalette";
+import { CommandPaletteHost } from "@/components/CommandPaletteHost";
 import { MobileBar } from "@/components/MobileBar";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
@@ -11,9 +11,11 @@ import { SITE } from "@/lib/site";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap" });
 const grotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], display: "swap" });
-const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", preload: false });
 
-const TITLE = "AUROZEN AI | AI consulting, automation and intelligent systems";
+const TITLE = "AI Automation & Consulting Agency | AUROZEN AI";
+const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -30,12 +32,17 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: "AUROZEN AI",
   keywords: ["AI consulting", "AI automation", "AI agents", "RAG", "AI chatbots", "AI voice agents", "AI integration", "n8n workflows", "AI audit"],
-  authors: [{ name: "AUROZEN AI" }],
+  authors: [{ name: "AUROZEN AI", url: SITE.url }],
   creator: "AUROZEN AI",
-  alternates: { canonical: "/" },
+  publisher: "AUROZEN AI",
+  category: "Technology",
+  // No canonical here: a layout-level canonical is inherited by any page that forgets one.
+  // Every indexable page sets its own self-referencing canonical.
+  // Share images come from src/app/opengraph-image.tsx and twitter-image.tsx.
   openGraph: { type: "website", siteName: "AUROZEN AI", title: TITLE, description: SITE.description, url: SITE.url, locale: "en" },
   twitter: { card: "summary_large_image", title: TITLE, description: SITE.description },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  verification: GOOGLE_VERIFICATION || BING_VERIFICATION ? { ...(GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : {}), ...(BING_VERIFICATION ? { other: { "msvalidate.01": BING_VERIFICATION } } : {}) } : undefined,
   formatDetection: { telephone: false },
 };
 
@@ -48,15 +55,35 @@ const ORG = {
     {
       "@type": "Organization",
       "@id": `${SITE.url}/#org`,
-      name: "AUROZEN AI",
+      name: SITE.name,
       url: SITE.url,
-      logo: `${SITE.url}/logo-mark.png`,
+      logo: { "@type": "ImageObject", url: `${SITE.url}/logo-mark.png`, width: 256, height: 256 },
+      image: `${SITE.url}/opengraph-image`,
       email: SITE.email,
       description: SITE.description,
-      areaServed: ["US", "GB", "CA", "AU", "EU", "IN"],
-      sameAs: SITE.product.appUrl ? [SITE.product.appUrl] : [],
+      slogan: "Engineering intelligent systems for business growth.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        email: SITE.email,
+        url: `${SITE.url}/contact`,
+        availableLanguage: ["en"],
+      },
+      areaServed: SITE.markets.map((m) => ({ "@type": "Country", name: m.name })),
+      knowsAbout: [
+        "AI consulting",
+        "AI auditing",
+        "AI automation",
+        "AI agents",
+        "AI chatbots",
+        "Retrieval-augmented generation",
+        "AI voice agents",
+        "AI integration",
+        "Business process automation",
+      ],
+      ...(SITE.social.length ? { sameAs: SITE.social } : {}),
     },
-    { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: SITE.url, name: "AUROZEN AI", publisher: { "@id": `${SITE.url}/#org` }, inLanguage: "en" },
+    { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: SITE.url, name: SITE.name, publisher: { "@id": `${SITE.url}/#org` }, inLanguage: "en" },
   ],
 };
 
@@ -75,7 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <MobileBar />
-        <CommandPalette />
+        <CommandPaletteHost />
       </body>
     </html>
   );

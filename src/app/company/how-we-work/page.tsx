@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { FinalCta, Hero, PhaseStrip, Section, Container } from "@/components/ui";
 import { Toc } from "@/components/Toc";
 import { FaqList } from "@/components/FaqList";
 
-export const metadata: Metadata = { alternates: { canonical: "/company/how-we-work" }, title: "How We Work", description: "The AUROZEN AI client journey from first inquiry to ongoing support." };
+export const metadata: Metadata = createPageMetadata({ pathname: "/company/how-we-work", title: "How We Work", description: "The AUROZEN AI client journey from first inquiry to ongoing support." });
 
 const STAGES = [
   ["Initial inquiry", "You describe the problem and the outcome you want.", "A short note or the project form is enough. We read it and reply with questions.", "A shared first understanding."],
@@ -22,7 +23,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 export default function HowWeWork() {
   return (
     <>
-      <Hero title="From first message to ongoing support." text="The nine stages of a typical project. The detail changes by service; the order does not." trail={[["Company"], ["How We Work"]]} />
+      <Hero title="From first message to ongoing support." text="The nine stages of a typical project. The detail changes by service; the order does not." trail={[["Company"], ["How We Work"]]} breadcrumbPath="/company/how-we-work" />
       <Container className="grid gap-12 pb-12 pt-4 lg:grid-cols-[210px_1fr] lg:gap-16">
         <Toc items={STAGES.map(([t]) => ({ id: slug(t), label: t }))} />
         <ol className="space-y-5">

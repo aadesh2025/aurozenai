@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { FinalCta, Hero, Section } from "@/components/ui";
 import { FaqList } from "@/components/FaqList";
 
-export const metadata: Metadata = { alternates: { canonical: "/engineering-standards" }, description: "The engineering and delivery practices AUROZEN AI follows: requirements, testing, access control, secrets, deployment, monitoring.", title: "Engineering & Delivery Standards" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/engineering-standards", title: "Engineering & Delivery Standards", description: "The engineering and delivery practices AUROZEN AI follows: requirements, testing, access control, secrets, deployment, monitoring." });
 
 // TODO: confirm each practice reflects how you actually work before launch.
 const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
@@ -29,7 +30,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
 export default function Page() {
   return (
     <>
-      <Hero title="The practices behind the work." text="What we aim to do on every project. We make no certification claims; these are working practices." trail={[["Our Work"], ["Engineering Standards"]]} />
+      <Hero title="The practices behind the work." text="What we aim to do on every project. We make no certification claims; these are working practices." trail={[["Our Work"], ["Engineering Standards"]]} breadcrumbPath="/engineering-standards" />
       {GROUPS.map((g, i) => (
         <Section key={g.title} dark={i === 1} title={g.title}><FaqList items={g.items} /></Section>
       ))}

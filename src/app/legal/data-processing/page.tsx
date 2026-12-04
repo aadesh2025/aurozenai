@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Legal } from "@/components/Legal";
 
-export const metadata: Metadata = { alternates: { canonical: "/legal/data-processing" }, description: "General information on how client data is handled in AUROZEN AI projects.", title: "Data Processing Information" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/legal/data-processing", title: "Data Processing Information", description: "General information on how client data is handled in AUROZEN AI projects." });
 
 export default function Page() {
   return (

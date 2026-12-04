@@ -2,6 +2,9 @@ export type Service = {
   slug: string;
   name: string;
   short: string;
+  // Search-intent title and description. Title excludes the brand; the root template appends " | AUROZEN AI".
+  metaTitle?: string;
+  metaDescription?: string;
   intro: string;
   problems: string[];
   whenItFits: string[];
@@ -26,6 +29,8 @@ export const SERVICES: Service[] = [
     slug: "ai-consulting",
     name: "AI Consulting",
     short: "Determine where AI is useful, what to automate, and how to prioritize implementation.",
+    metaTitle: "AI Consulting for Businesses",
+    metaDescription: "AI strategy consulting: assess use cases, prioritize opportunities, and get a realistic implementation roadmap for your business.",
     intro:
       "AI consulting helps you decide where AI is useful, what should be automated, which technologies are appropriate, and in what order to implement. Three proposed levels match different stages of readiness.",
     problems: ["Unclear where AI would actually help", "Competing ideas with no prioritization", "Vendor claims that are hard to evaluate", "No view of data, integration, or risk requirements"],
@@ -53,6 +58,8 @@ export const SERVICES: Service[] = [
     slug: "ai-audit",
     name: "AI Auditing",
     short: "A structured assessment of readiness, existing AI systems, or automation opportunities.",
+    metaTitle: "AI Audit & Readiness Assessment",
+    metaDescription: "An engineering AI audit of readiness, existing systems, or automation opportunities: findings, risks, and prioritized next steps.",
     intro:
       "An AI audit is a structured assessment, not just a conversation. Scope is defined per engagement, and you can choose the audit type that fits your situation.",
     problems: ["Unsure whether the business is ready for AI", "An existing AI system is unreliable or unmonitored", "Unknown data-handling and access-control exposure", "No ranked list of automation candidates"],
@@ -80,6 +87,8 @@ export const SERVICES: Service[] = [
     slug: "ai-automation",
     name: "AI Automation",
     short: "Automate repetitive, multi-step business processes across your existing tools.",
+    metaTitle: "AI Business Process Automation",
+    metaDescription: "Automate repetitive, multi-step workflows across your existing tools, with AI steps only where they add measurable value.",
     intro: "We map manual workflows, find bottlenecks and failure points, and build automations that connect your tools, with AI steps where they add value.",
     problems: ["Manual re-entry between systems", "Leads that wait for routing", "Document handling that does not scale", "Processes that break silently"],
     whenItFits: ["The process is repetitive and rule-based, with some judgment steps", "Several tools are involved", "Errors currently cost time or revenue"],
@@ -108,6 +117,8 @@ export const SERVICES: Service[] = [
     slug: "ai-agents",
     name: "AI Agents",
     short: "Agents that perform defined tasks using approved tools and business data.",
+    metaTitle: "Custom AI Agent Development",
+    metaDescription: "AI agents that use approved tools and business data, with scoped permissions, evaluation, and human approval checkpoints.",
     intro: "An agent uses a model to decide steps and call approved tools. How autonomous it should be depends on the task, permissions, risk, and system design.",
     problems: ["Repetitive tasks that need judgment", "Information scattered across systems", "Need for actions, not only answers"],
     whenItFits: ["The task is well-defined with clear tools", "Mistakes are recoverable or reviewable", "You can define what the agent may and may not do"],
@@ -132,6 +143,8 @@ export const SERVICES: Service[] = [
     slug: "ai-chatbots",
     name: "AI Chatbots",
     short: "From FAQ bots to business-integrated assistants.",
+    metaTitle: "AI Chatbot Development",
+    metaDescription: "Custom website and support chatbots, from FAQ assistants to business-integrated systems with human handoff and clear fallbacks.",
     intro: "Chatbots range from simple FAQ answering to assistants connected to your systems. Channels, integrations, and advanced features depend on scope.",
     problems: ["Repeated customer questions", "Slow first response", "Support staff searching documents"],
     whenItFits: ["You have approved content to answer from", "You can define escalation to a person"],
@@ -155,6 +168,8 @@ export const SERVICES: Service[] = [
     slug: "rag-knowledge-systems",
     name: "RAG & Knowledge Systems",
     short: "AI that answers from your own documents and data, with sources.",
+    metaTitle: "RAG & Knowledge Assistant Development",
+    metaDescription: "Retrieval-augmented generation over your own documents, with source citations, permission-aware retrieval, and evaluation.",
     intro: "Retrieval-augmented generation finds relevant content from your information and gives it to the model when answering. It improves access to relevant information; it does not guarantee every answer is correct.",
     problems: ["Knowledge locked in documents", "Staff cannot find policies quickly", "Generic models do not know your products"],
     whenItFits: ["You have substantial document content", "Answers should cite sources", "Different users should see different content"],
@@ -179,6 +194,8 @@ export const SERVICES: Service[] = [
     slug: "ai-voice-agents",
     name: "AI Voice Agents",
     short: "Custom voice solutions for calls, scheduling, and qualification.",
+    metaTitle: "AI Voice Agent Development",
+    metaDescription: "Custom AI voice agents for inbound calls, appointment handling, and qualification, with latency testing and human handoff.",
     intro: "Voice agents combine speech recognition, a conversation layer, tools, and speech synthesis. Latency, speech quality, telephony compatibility, and reliability are engineering considerations we address explicitly.",
     problems: ["Missed calls", "Repetitive inbound inquiries", "Manual appointment handling"],
     whenItFits: ["Call flows are well-defined", "A human handoff path exists"],
@@ -202,6 +219,8 @@ export const SERVICES: Service[] = [
     slug: "ai-integration",
     name: "AI Integration & Customization",
     short: "Adapt AI capabilities to your existing software and operations.",
+    metaTitle: "AI Integration Services",
+    metaDescription: "Integrate AI with your CRM, support desk, database, or internal software through APIs, webhooks, and custom connectors.",
     intro: "We aim to integrate AI into your existing business environment where feasible, rather than requiring you to replace every system you already use.",
     problems: ["AI tools that sit apart from daily systems", "Data trapped in separate apps", "No connector for a key tool"],
     whenItFits: ["You have existing systems with APIs or webhooks", "You need custom behavior beyond configuration"],
@@ -225,6 +244,8 @@ export const SERVICES: Service[] = [
     slug: "intelligent-business-systems",
     name: "AI-Powered Business Systems",
     short: "Multiple capabilities combined into one cohesive system.",
+    metaTitle: "Intelligent Business Systems",
+    metaDescription: "Automation, agents, knowledge, voice, and integrations designed as one connected system instead of disconnected tools.",
     intro: "Larger solutions combine automation, agents, knowledge, voice, and integrations into a single designed system.",
     problems: ["Point solutions that do not talk to each other", "No single view across customer touchpoints"],
     whenItFits: ["The need spans several services", "You want one architecture and one owner"],
@@ -248,6 +269,8 @@ export const SERVICES: Service[] = [
     slug: "ai-support-maintenance",
     name: "AI Support & Maintenance",
     short: "Ongoing support after deployment, clearly separated from new development.",
+    metaTitle: "AI Support & Maintenance",
+    metaDescription: "Ongoing support for deployed AI systems: troubleshooting, integration updates, monitoring, and knowledge-base maintenance.",
     intro: "Systems need care after launch. Support is an available engagement, not an automatic promise of unlimited maintenance.",
     problems: ["Workflows that break after a vendor change", "Drifting answer quality", "No one owns the system after launch"],
     whenItFits: ["You have deployed systems that matter to operations"],

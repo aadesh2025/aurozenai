@@ -1,0 +1,46 @@
+# AUROZEN AI
+
+> AUROZEN AI is an AI consultancy and automation agency. It helps businesses assess AI opportunities, automate workflows, and build AI agents, chatbots, voice solutions, and knowledge systems.
+
+## Company
+
+AUROZEN AI is an early-stage consultancy and implementation company built from India for international clients. Projects are scoped to each business's processes, data, systems, and access constraints. Published portfolio items are concepts or prototypes unless explicitly identified otherwise; they are not claims of client results.
+
+Contact: [aurozenai@gmail.com](mailto:aurozenai@gmail.com)
+
+## Services
+
+- [AI consulting](https://aurozenai.com/services/ai-consulting): Assess AI use cases, prioritize opportunities, and develop an implementation roadmap.
+- [AI auditing](https://aurozenai.com/services/ai-audit): Assess AI readiness, existing systems, or automation opportunities; this is not certification or a security guarantee.
+- [AI automation](https://aurozenai.com/services/ai-automation): Map and automate repetitive business workflows, using AI where it adds value.
+- [AI agent development](https://aurozenai.com/services/ai-agents): Build agents for defined tasks with approved tools and permissions.
+- [AI chatbot development](https://aurozenai.com/services/ai-chatbots): Build FAQ or business-integrated assistants, scoped to available systems and data.
+- [RAG and knowledge systems](https://aurozenai.com/services/rag-knowledge-systems): Help users retrieve relevant information from business documents; answer accuracy is not guaranteed.
+- [AI voice agents](https://aurozenai.com/services/ai-voice-agents): Design voice workflows with attention to latency, telephony, reliability, and human handoff.
+- [AI integration](https://aurozenai.com/services/ai-integration): Integrate AI with existing software where APIs, permissions, and technical feasibility allow.
+- [Intelligent business systems](https://aurozenai.com/services/intelligent-business-systems): Combine automation, agents, knowledge, voice, and integrations where appropriate.
+- [Support and maintenance](https://aurozenai.com/services/ai-support-maintenance): Provide agreed support and maintenance for implemented systems.
+
+## Industries covered
+
+Published industry pages describe potential administrative and operational applications. They do not claim customer engagements or outcomes in these industries.
+
+- [Professional services](https://aurozenai.com/industries/professional-services)
+- [Healthcare and clinics](https://aurozenai.com/industries/healthcare)
+- [E-commerce and retail](https://aurozenai.com/industries/ecommerce)
+- [Real estate](https://aurozenai.com/industries/real-estate)
+- [Small and medium businesses](https://aurozenai.com/industries/smbs)
+
+## Important public pages
+
+- [About AUROZEN AI](https://aurozenai.com/company/about)
+- [How we work](https://aurozenai.com/company/how-we-work)
+- [Technology and integrations](https://aurozenai.com/technology-integrations)
+- [Portfolio: reference designs and prototypes](https://aurozenai.com/work)
+- [Insights and articles](https://aurozenai.com/insights)
+- [Frequently asked questions](https://aurozenai.com/resources/faq)
+- [Contact](https://aurozenai.com/contact)
+
+## Notes
+
+Service feasibility, integrations, deliverables, and support depend on project scope and available access. AI systems can make mistakes; the site does not promise guaranteed outcomes, accuracy, or recommendations by search or AI platforms.

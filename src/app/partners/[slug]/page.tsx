@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { COMP_TEXT, ROLES, getRole } from "@/lib/partners";
 import { Bullets, Btn, Hero, Section } from "@/components/ui";
 import { RoleCard } from "@/components/partners/PartnerHub";
+import { createPageMetadata } from "@/lib/seo";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -12,7 +13,9 @@ export const generateStaticParams = () => ROLES.map((r) => ({ slug: r.slug }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const r = getRole(slug);
-  return r ? { alternates: { canonical: `/partners/${r.slug}` }, title: `${r.title} | Partner With Us`, description: r.summary } : {};
+  return r
+    ? createPageMetadata({ pathname: `/partners/${r.slug}`, title: r.title, description: r.summary })
+    : {};
 }
 
 export default async function RolePage({ params }: P) {
@@ -28,6 +31,7 @@ export default async function RolePage({ params }: P) {
         title={r.title}
         text={r.summary}
         trail={[["Partner With Us", "/partners"], [r.title]]}
+        breadcrumbPath={`/partners/${r.slug}`}
         aside={
           <dl className="card divide-y divide-line text-sm">
             {([["Status", r.status], ["Type", r.track], ["Level", r.beginner ? "Beginner-friendly" : r.experience], ["Work", r.arrangement.join(", ")], ["Time", r.availability], ["Pay model", r.compensation], ["Location", r.remote ? "Remote" : "Location-dependent"]] as const).map(([k, v]) => (

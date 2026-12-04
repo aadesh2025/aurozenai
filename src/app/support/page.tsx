@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { SimpleForm } from "@/components/Forms";
 import { Hero, Info, Split } from "@/components/ui";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/support" }, description: "Support request form for existing AUROZEN AI clients.", title: "Client Support" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/support", title: "Client Support", description: "Support request form for existing AUROZEN AI clients." });
 
 export default function Page() {
   return (
     <>
-      <Hero title="Client Support" text="For existing AUROZEN AI clients." trail={[["Contact"], ["Client Support"]]} />
+      <Hero title="Client Support" text="For existing AUROZEN AI clients." trail={[["Contact"], ["Client Support"]]} breadcrumbPath="/support" />
       <Split
         aside={
           <>

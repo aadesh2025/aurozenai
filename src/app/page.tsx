@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Btn, Container, FinalCta, Section, Pill } from "@/components/ui";
@@ -9,10 +10,11 @@ import { Panels } from "@/components/demos/Panels";
 import { VoiceDemo } from "@/components/demos/VoiceDemo";
 import { RoiCalculator } from "@/components/demos/RoiCalculator";
 import { PhaseExplorer } from "@/components/demos/PhaseExplorer";
-import { AutomationBuilder } from "@/components/demos/AutomationBuilder";
+import { DeferredAutomationBuilder } from "@/components/demos/DeferredAutomationBuilder";
 import { FaqList } from "@/components/FaqList";
 import { SERVICES } from "@/lib/services";
 import { SITE } from "@/lib/site";
+import { createPageMetadata } from "@/lib/seo";
 
 const PANELS = ["ai-consulting", "ai-audit", "ai-automation", "ai-agents", "ai-integration", "intelligent-business-systems"].map((slug) => {
   const s = SERVICES.find((x) => x.slug === slug)!;
@@ -27,6 +29,13 @@ const FAQ = [
   { q: "Where do we start?", a: "Describe your problem above, take the readiness assessment, or book a consultation." },
 ];
 
+export const metadata: Metadata = createPageMetadata({
+  pathname: "/",
+  title: "AI Automation & Consulting Agency",
+  description:
+    "AUROZEN AI helps businesses assess AI opportunities, automate workflows, and build AI agents, chatbots, RAG knowledge systems and voice solutions.",
+});
+
 export default function Home() {
   return (
     <>
@@ -38,10 +47,10 @@ export default function Home() {
           <div className="reveal">
             <Pill>AI consultancy and implementation, built from India for the world</Pill>
             <h1 className="mt-7 text-balance text-[2.7rem] leading-[1] text-ink sm:text-7xl lg:text-[5.4rem]">
-              Intelligent systems for businesses that <em className="text-accent">actually</em> run.
+              AI consulting and automation for businesses that <em className="text-accent">actually</em> run.
             </h1>
             <p className="mt-8 max-w-xl text-pretty text-lg leading-relaxed text-muted">
-              We find where AI is worth using, automate the workflows behind it, and wire it into the software you already own.
+              AUROZEN AI is an AI consultancy and automation agency. We find where AI is worth using, automate the workflows behind it, and wire it into the software you already own.
             </p>
           </div>
             <div className="reveal hidden [animation-delay:150ms] sm:block"><SystemDiagram /></div>
@@ -75,7 +84,7 @@ export default function Home() {
       </Section>
 
       <Section title="Build a workflow, then run it" lede="Pick a trigger, add steps, press Run. A browser-only simulation. Nothing is sent anywhere.">
-        <AutomationBuilder />
+        <DeferredAutomationBuilder />
       </Section>
 
       <Section dark title="Hear a voice agent work" lede="A fictional clinic call, spoken by your browser, with the tool calls the system would make.">

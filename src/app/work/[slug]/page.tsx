@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PROJECTS } from "@/lib/content";
+import { SITE } from "@/lib/site";
+import { createPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import { FinalCta, Hero, Info, Split } from "@/components/ui";
 
 type P = { params: Promise<{ slug: string }> };
@@ -9,16 +12,33 @@ export const generateStaticParams = () => PROJECTS.map((p) => ({ slug: p.slug })
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const p = PROJECTS.find((x) => x.slug === slug);
-  return p ? { alternates: { canonical: `/work/${p.slug}` }, title: p.title, description: p.summary } : {};
+  if (!p) return {};
+  return createPageMetadata({ pathname: `/work/${p.slug}`, title: p.title, description: p.summary });
 }
 
 export default async function Project({ params }: P) {
   const { slug } = await params;
   const p = PROJECTS.find((x) => x.slug === slug);
   if (!p) notFound();
+  const url = `${SITE.url}/work/${p.slug}`;
+  // Preserve the honest status ("Concept" / "Prototype") in structured data. Never imply a client result.
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "@id": `${url}/#creativework`,
+    name: p.title,
+    description: p.summary,
+    url,
+    genre: p.category,
+    creativeWorkStatus: p.status,
+    creator: { "@id": `${SITE.url}/#org` },
+    isPartOf: { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: SITE.url, name: SITE.name },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  };
   return (
     <>
-      <Hero title={p.title} text={p.summary} trail={[["Our Work", "/work"], [p.title]]} />
+      <JsonLd data={ld} />
+      <Hero title={p.title} text={p.summary} trail={[["Our Work", "/work"], [p.title]]} breadcrumbPath={`/work/${p.slug}`} />
       <Split
         aside={
           <>

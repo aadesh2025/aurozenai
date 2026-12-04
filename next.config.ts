@@ -2,8 +2,42 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  poweredByHeader: false,
+  async headers() {
+    const isDev = process.env.NODE_ENV === "development";
+    const contentSecurityPolicy = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self' data:",
+      `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+      "frame-src 'self' https://cal.com https://*.cal.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join("; ");
+
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        { key: "Content-Security-Policy", value: contentSecurityPolicy },
+      ],
+    }];
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   async redirects() {
     return [
+      // One canonical host. Vercel also redirects www, but this keeps the rule in code.
+      { source: "/:path*", has: [{ type: "host", value: "www.aurozenai.com" }], destination: "https://aurozenai.com/:path*", permanent: true },
       { source: "/legal/terms", destination: "/legal/terms-of-use", permanent: true },
       { source: "/accessibility", destination: "/legal/accessibility", permanent: true },
       { source: "/partners/apply", destination: "/book/business-partnership", permanent: false },

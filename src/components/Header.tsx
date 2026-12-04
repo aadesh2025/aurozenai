@@ -17,19 +17,32 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
 
-  useEffect(() => { setOpen(false); setMenu(null); }, [path]);
   useEffect(() => {
     const out = (e: MouseEvent) => { if (nav.current && !nav.current.contains(e.target as Node)) setMenu(null); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenu(null); setOpen(false); setSub(null); } };
+    const pop = () => { setMenu(null); setOpen(false); setSub(null); };
     document.addEventListener("mousedown", out);
     document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", esc); };
+    window.addEventListener("popstate", pop);
+    return () => {
+      document.removeEventListener("mousedown", out);
+      document.removeEventListener("keydown", esc);
+      window.removeEventListener("popstate", pop);
+    };
   }, []);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
+    let frame = 0;
+    const on = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        const next = window.scrollY > 8;
+        setScrolled((current) => current === next ? current : next);
+        frame = 0;
+      });
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    return () => { window.removeEventListener("scroll", on); if (frame) cancelAnimationFrame(frame); };
   }, []);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -39,7 +52,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
       <div className={`flex h-14 w-full max-w-7xl items-center justify-between rounded-full border pl-5 pr-2 shadow-sm backdrop-blur-xl transition-colors ${scrolled || open ? "border-line bg-surface/85" : "border-line/60 bg-surface/55"}`}>
-        <Link href="/" aria-label="AUROZEN AI home"><Logo size={26} /></Link>
+        <Link href="/" aria-label="AUROZEN AI home" onClick={() => { setOpen(false); setSub(null); setMenu(null); }}><Logo size={26} /></Link>
 
         <nav ref={nav} className="hidden items-center lg:flex" aria-label="Primary">
           {NAV.map((g) => {
@@ -54,7 +67,7 @@ export function Header() {
                 <div className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 transition duration-150 ${menu === g.label ? "visible opacity-100" : "invisible opacity-0"}`}>
                   <div className={`grid gap-1 rounded-3xl border border-line bg-surface p-2 shadow-2xl shadow-black/15 ${wide ? "w-[580px] grid-cols-2" : "w-64"}`}>
                     {g.items?.map((i) => (
-                      <Link key={i.href} href={i.href} onClick={() => { setMenu(null); (document.activeElement as HTMLElement | null)?.blur(); }} className="rounded-2xl px-3 py-2.5 transition-colors hover:bg-ink/[0.05]">
+                      <Link key={i.href} href={i.href} onClick={() => { setMenu(null); setOpen(false); setSub(null); (document.activeElement as HTMLElement | null)?.blur(); }} className="rounded-2xl px-3 py-2.5 transition-colors hover:bg-ink/[0.05]">
                         <span className="block text-[14px] font-medium text-ink">{i.label}</span>
                         {i.desc && <span className="mt-0.5 block text-[13px] leading-snug text-muted">{i.desc}</span>}
                       </Link>
@@ -71,7 +84,7 @@ export function Header() {
           <button onClick={() => window.dispatchEvent(new Event("aurozen:palette"))} className="mr-1 flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:text-ink" aria-label="Search the site">
             Search <kbd className="rounded bg-ink/10 px-1.5 py-0.5 font-mono text-[10px]">Ctrl K</kbd>
           </button>
-          <Link href="/book-consultation" className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-paper transition hover:opacity-85">Book a consultation</Link>
+          <Link href="/book-consultation" onClick={() => { setMenu(null); setOpen(false); setSub(null); }} className="rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-paper transition hover:opacity-85">Book a consultation</Link>
         </div>
 
         <div className="flex items-center gap-1.5 lg:hidden">
@@ -97,14 +110,14 @@ export function Header() {
               {sub === g.label && (
                 <div className="pb-3">
                   {g.items?.map((i) => (
-                    <Link key={i.href} href={i.href} className="block rounded-xl px-3 py-2.5 text-sm text-ink/75 hover:bg-ink/5">{i.label}</Link>
+                    <Link key={i.href} href={i.href} onClick={() => { setOpen(false); setSub(null); setMenu(null); }} className="block rounded-xl px-3 py-2.5 text-sm text-ink/75 hover:bg-ink/5">{i.label}</Link>
                   ))}
                 </div>
               )}
             </div>
           ))}
-          <Link href={SITE.clientPortalUrl ?? "/support"} className="mt-3 block px-3 py-3 text-sm text-muted">Client portal</Link>
-          <Link href="/book-consultation" className="mt-2 block rounded-full bg-ink px-4 py-3.5 text-center font-medium text-paper">Book a consultation</Link>
+          <Link href={SITE.clientPortalUrl ?? "/support"} onClick={() => { setOpen(false); setSub(null); setMenu(null); }} className="mt-3 block px-3 py-3 text-sm text-muted">Client portal</Link>
+          <Link href="/book-consultation" onClick={() => { setOpen(false); setSub(null); setMenu(null); }} className="mt-2 block rounded-full bg-ink px-4 py-3.5 text-center font-medium text-paper">Book a consultation</Link>
         </nav>
       )}
     </header>

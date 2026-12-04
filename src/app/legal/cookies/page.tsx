@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Legal } from "@/components/Legal";
 
-export const metadata: Metadata = { alternates: { canonical: "/legal/cookies" }, description: "Cookie policy for the AUROZEN AI website: what is stored on your device and how that may change.", title: "Cookie Policy" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/legal/cookies", title: "Cookie Policy", description: "Cookie policy for the AUROZEN AI website: what is stored on your device and how that may change." });
 
 export default function Page() {
   return (

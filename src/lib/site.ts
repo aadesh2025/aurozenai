@@ -1,10 +1,34 @@
 // Single source of truth for site config. Items marked TODO need real values from Aadesh.
 
+// Canonical public origin. Every canonical, sitemap, Open Graph and JSON-LD URL derives from this.
+// A trailing slash is stripped so `${SITE.url}/path` can never produce a double slash.
+const FALLBACK_URL = "https://aurozenai.com";
+const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+const CANONICAL_URL = (configuredUrl || FALLBACK_URL).replace(/\/+$/, "");
+
+if (process.env.VERCEL_ENV === "production" && !configuredUrl) {
+  throw new Error("NEXT_PUBLIC_SITE_URL must be set to https://aurozenai.com for production deployments");
+}
+
+if (CANONICAL_URL !== FALLBACK_URL) {
+  throw new Error(`NEXT_PUBLIC_SITE_URL must be ${FALLBACK_URL}`);
+}
+
 export const SITE = {
   name: "AUROZEN AI",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aurozenai.vercel.app",
+  url: CANONICAL_URL,
+  // Markets AUROZEN can genuinely deliver to. Used by Organization and Service schema.
+  markets: [
+    { code: "IN", name: "India" },
+    { code: "US", name: "United States" },
+    { code: "GB", name: "United Kingdom" },
+    { code: "CA", name: "Canada" },
+    { code: "AU", name: "Australia" },
+  ],
+  // Official company profiles only. Leave empty until real profiles exist; never point sameAs at a product app.
+  social: [] as string[],
   description:
-    "AUROZEN AI helps businesses identify opportunities for AI, automate complex workflows, build intelligent business systems, and integrate AI into existing operations.",
+    "AUROZEN AI is an AI consultancy and automation agency. We assess AI opportunities, automate workflows, and build AI agents, chatbots and knowledge systems.",
   email: "aurozenai@gmail.com",
   // TODO: confirm product name + public URLs for the SaaS
   product: { name: "VICERO", appUrl: "https://vicero-ai.vercel.app/" as string | null },

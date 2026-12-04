@@ -10,14 +10,22 @@ export const Container = ({ children, className = "" }: { children: ReactNode; c
   <div className={`mx-auto w-full max-w-7xl px-6 ${className}`}>{children}</div>
 );
 
-export function Crumbs({ trail }: { trail: [string, string?][] }) {
+export function Crumbs({ trail, currentPath, currentLabel }: { trail: [string, string?][]; currentPath: string; currentLabel?: string }) {
+  const parentItems = trail.slice(0, -1).flatMap(([name, href]) =>
+    href ? [{ name, item: `${SITE.url}${href}` }] : [],
+  );
+  const currentCrumb = trail[trail.length - 1];
   const ld = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [["Home", "/"] as [string, string?], ...trail].map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, ...(href ? { item: SITE.url + href } : {}) })),
+    itemListElement: [
+      { name: "Home", item: SITE.url },
+      ...parentItems,
+      ...(currentCrumb ? [{ name: currentLabel ?? currentCrumb[0], item: `${SITE.url}${currentPath}` }] : []),
+    ].map(({ name, item }, i) => ({ "@type": "ListItem", position: i + 1, name, item })),
   };
   return (
-    <nav aria-label="Breadcrumb" className="text-[13px] text-ink/45">
+    <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
       <JsonLd data={ld} />
       <ol className="flex flex-wrap items-center gap-2">
         <li><Link href="/" className="hover:text-ink">Home</Link></li>
@@ -39,12 +47,12 @@ export const Pill = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-export function Hero({ title, text, trail, children, aside, dark = false }: { title: string; text?: string; trail?: [string, string?][]; children?: ReactNode; aside?: ReactNode; dark?: boolean }) {
+export function Hero({ title, text, trail, breadcrumbPath, breadcrumbLabel, children, aside, dark = false }: { title: string; text?: string; trail?: [string, string?][]; breadcrumbPath?: string; breadcrumbLabel?: string; children?: ReactNode; aside?: ReactNode; dark?: boolean }) {
   return (
     <section className={`relative isolate overflow-hidden pt-28 pb-10 md:pt-36 md:pb-14 ${dark ? "theme-dark" : ""}`}>
       <div aria-hidden className="grid-bg absolute inset-0 -z-10" />
       <Container>
-        {trail && <Crumbs trail={trail} />}
+        {trail && breadcrumbPath && <Crumbs trail={trail} currentPath={breadcrumbPath} currentLabel={breadcrumbLabel} />}
         <div className={`mt-6 grid gap-10 ${aside ? "lg:grid-cols-[1.1fr_1fr] lg:items-center" : ""}`}>
           <div className="reveal">
             <h1 className="max-w-3xl text-balance text-[2.6rem] leading-[1.02] text-ink sm:text-6xl sm:leading-[1] md:text-7xl">{title}</h1>

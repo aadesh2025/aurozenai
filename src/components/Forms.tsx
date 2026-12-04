@@ -21,7 +21,7 @@ export function SimpleForm({ form, messageLabel = "Message", done = "Thank you. 
       setState("error");
     }
   }
-  if (state === "done") return <p className="rounded-lg border border-accent/40 bg-surface-2 p-6">{done}</p>;
+  if (state === "done") return <p role="status" aria-live="polite" className="rounded-lg border border-accent/40 bg-surface-2 p-6">{done}</p>;
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
@@ -32,7 +32,7 @@ export function SimpleForm({ form, messageLabel = "Message", done = "Thank you. 
       <div><label htmlFor="message" className={label}>{messageLabel} *</label><textarea id="message" name="message" required rows={5} className={input} /></div>
       <p className="text-xs text-muted">We use this only to respond to you. See our Privacy Policy. Please do not include confidential or sensitive data.</p>
       {state === "error" && <p role="alert" className="text-sm text-red-600">{msg}</p>}
-      <button disabled={state === "sending"} className="rounded-md bg-violet px-5 py-3 text-sm font-medium text-white disabled:opacity-60">{state === "sending" ? "Sending…" : "Send message"}</button>
+      <button disabled={state === "sending"} className="rounded-md bg-[#5b3df0] px-5 py-3 text-sm font-medium text-white disabled:opacity-60">{state === "sending" ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

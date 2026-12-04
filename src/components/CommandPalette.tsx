@@ -7,12 +7,12 @@ import { ARTICLES, INDUSTRIES } from "@/lib/content";
 
 type Item = { label: string; href: string; group: string; hint?: string };
 
-export function CommandPalette() {
-  const [open, setOpen] = useState(false);
+export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
 
   const items = useMemo<Item[]>(() => {
     const m = new Map<string, Item>();
@@ -30,28 +30,40 @@ export function CommandPalette() {
     return items.filter((i) => (i.label + " " + (i.hint ?? "") + " " + i.group).toLowerCase().includes(t)).slice(0, 9);
   }, [q, items]);
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
-      if (e.key === "Escape") setOpen(false);
-    };
-    const ev = () => setOpen(true);
-    window.addEventListener("keydown", key);
-    window.addEventListener("aurozen:palette", ev);
-    return () => { window.removeEventListener("keydown", key); window.removeEventListener("aurozen:palette", ev); };
-  }, []);
-  useEffect(() => { if (open) { setQ(""); setIdx(0); setTimeout(() => input.current?.focus(), 20); } }, [open]);
-  useEffect(() => { setIdx(0); }, [q]);
+  useEffect(() => { input.current?.focus(); }, []);
 
-  const go = (h: string) => { setOpen(false); router.push(h); };
-  if (!open) return null;
+  const go = (h: string) => { onClose(); router.push(h); };
   return (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/50 p-4 pt-[14vh] backdrop-blur-sm" onMouseDown={() => setOpen(false)} role="dialog" aria-modal aria-label="Search the site">
-      <div onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+    <div
+      ref={dialog}
+      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/50 p-4 pt-[14vh] backdrop-blur-sm"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onKeyDown={(e) => {
+        if (e.key !== "Tab") return;
+        const focusable = dialog.current?.querySelectorAll<HTMLElement>('input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!dialog.current?.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search the site"
+    >
+      <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
         <input
           ref={input}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setQ(e.target.value); setIdx(0); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, results.length - 1)); }
             if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }

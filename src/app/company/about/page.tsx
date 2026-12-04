@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Btn, FinalCta, Hero, Section } from "@/components/ui";
 import { CapabilityStatus } from "@/components/demos/CapabilityStatus";
 
-export const metadata: Metadata = { alternates: { canonical: "/company/about" }, title: "About", description: "AUROZEN AI is an early-stage AI consultancy and implementation company, built from India for international clients." };
+export const metadata: Metadata = createPageMetadata({ pathname: "/company/about", title: "About", description: "AUROZEN AI is an early-stage AI consultancy and implementation company, built from India for international clients." });
 
 const PRINCIPLES = [
   ["Business first, technology second", "We start from the process and the outcome. If AI is not the right tool, we say so."],
@@ -17,7 +18,7 @@ const PRINCIPLES = [
 export default function About() {
   return (
     <>
-      <Hero title="An AI company that treats engineering as the product." text="AUROZEN AI is an early-stage consultancy and implementation company. We help businesses use AI where it genuinely improves operations, and build the systems that make it dependable." trail={[["Company"], ["About"]]}>
+      <Hero title="An AI company that treats engineering as the product." text="AUROZEN AI is an early-stage consultancy and implementation company. We help businesses use AI where it genuinely improves operations, and build the systems that make it dependable." trail={[["Company"], ["About"]]} breadcrumbPath="/company/about">
         <Btn href="/start-project">Work with us</Btn>
         <Btn href="/partners" ghost>Partner with us</Btn>
       </Hero>

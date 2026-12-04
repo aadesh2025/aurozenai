@@ -6,6 +6,7 @@ import { Container, FinalCta, Hero, Related } from "@/components/ui";
 import { Toc } from "@/components/Toc";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
+import { createPageMetadata } from "@/lib/seo";
 
 type P = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug }));
@@ -13,7 +14,29 @@ export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug })
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const a = ARTICLES.find((x) => x.slug === slug);
-  return a ? { title: a.title, description: a.intro, alternates: { canonical: `/insights/${a.slug}` }, openGraph: { type: "article", title: a.title, description: a.intro, url: `/insights/${a.slug}` } } : {};
+  if (!a) return {};
+  const title = a.metaTitle ?? a.title;
+  const baseMetadata = createPageMetadata({
+    pathname: `/insights/${a.slug}`,
+    title,
+    description: a.intro,
+  });
+  return {
+    ...baseMetadata,
+    openGraph: {
+      type: "article",
+      siteName: "AUROZEN AI",
+      title: `${title} | AUROZEN AI`,
+      description: a.intro,
+      url: `/insights/${a.slug}`,
+      images: [{ url: `${SITE.url}/opengraph-image`, width: 1200, height: 630, alt: `${SITE.name} social share image` }],
+      publishedTime: a.date,
+      ...(a.dateModified ? { modifiedTime: a.dateModified } : {}),
+      authors: ["AUROZEN AI"],
+      section: a.category,
+    },
+    twitter: { card: "summary_large_image", title: `${title} | AUROZEN AI`, description: a.intro, images: [`${SITE.url}/opengraph-image`] },
+  };
 }
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -25,12 +48,38 @@ export default async function Article({ params }: P) {
   const a = ARTICLES[i];
   const next = ARTICLES[(i + 1) % ARTICLES.length];
   const words = a.body.flatMap((b) => b.p).join(" ").split(/\s+/).length;
-  const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.intro, articleSection: a.category, author: { "@type": "Organization", name: "AUROZEN AI" }, publisher: { "@type": "Organization", name: "AUROZEN AI", logo: { "@type": "ImageObject", url: `${SITE.url}/logo-mark.png` } }, mainEntityOfPage: `${SITE.url}/insights/${a.slug}` };
+  const url = `${SITE.url}/insights/${a.slug}`;
+  const published = new Date(`${a.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}/#article`,
+    headline: a.title,
+    description: a.intro,
+    articleSection: a.category,
+    datePublished: a.date,
+    ...(a.dateModified ? { dateModified: a.dateModified } : {}),
+    inLanguage: "en",
+    image: [`${SITE.url}/opengraph-image`],
+    author: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${SITE.url}/#org`,
+      name: SITE.name,
+      url: SITE.url,
+      logo: { "@type": "ImageObject", url: `${SITE.url}/logo-mark.png`, width: 256, height: 256 },
+    },
+    isPartOf: { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: SITE.url, name: SITE.name },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    url,
+  };
   return (
     <>
       <JsonLd data={ld} />
-      <Hero title={a.title} text={a.intro} trail={[["Insights", "/insights"], [a.category]]}>
-        <span className="text-sm text-muted">{Math.max(2, Math.round(words / 200))} min read · Published by AUROZEN AI</span>
+      <Hero title={a.title} text={a.intro} trail={[["Insights", "/insights"], [a.category]]} breadcrumbPath={`/insights/${a.slug}`} breadcrumbLabel={a.title}>
+        <span className="text-sm text-muted">
+          {Math.max(2, Math.round(words / 200))} min read · Published <time dateTime={a.date}>{published}</time> by AUROZEN AI
+        </span>
       </Hero>
       <Container className="grid gap-12 pb-20 lg:grid-cols-[200px_1fr] lg:gap-16">
         <Toc items={a.body.map((b) => ({ id: slugify(b.h), label: b.h }))} />

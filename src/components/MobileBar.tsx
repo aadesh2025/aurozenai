@@ -10,14 +10,20 @@ export function MobileBar() {
   const [show, setShow] = useState(false);
   const path = usePathname();
   useEffect(() => {
+    let frame = 0;
     const on = () => {
-      const y = window.scrollY;
-      const nearEnd = y + window.innerHeight > document.documentElement.scrollHeight - 700;
-      setShow(y > 500 && !nearEnd);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const nearEnd = y + window.innerHeight > document.documentElement.scrollHeight - 700;
+        const next = y > 500 && !nearEnd;
+        setShow((current) => current === next ? current : next);
+        frame = 0;
+      });
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    return () => { window.removeEventListener("scroll", on); if (frame) cancelAnimationFrame(frame); };
   }, []);
   if (HIDE.some((h) => path.startsWith(h))) return null;
   return (

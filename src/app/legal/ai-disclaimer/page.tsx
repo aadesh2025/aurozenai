@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Legal } from "@/components/Legal";
 
-export const metadata: Metadata = { alternates: { canonical: "/legal/ai-disclaimer" }, description: "What AI-generated content and the interactive demonstrations on the AUROZEN AI website can and cannot do.", title: "AI Use and Limitations" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/legal/ai-disclaimer", title: "AI Use and Limitations", description: "What AI-generated content and the interactive demonstrations on the AUROZEN AI website can and cannot do." });
 
 export default function Page() {
   return (

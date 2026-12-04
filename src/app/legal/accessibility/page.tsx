@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Legal } from "@/components/Legal";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/legal/accessibility" }, description: "AUROZEN AI accessibility statement: our aims, current status, and how to report a barrier.", title: "Accessibility Statement" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/legal/accessibility", title: "Accessibility Statement", description: "AUROZEN AI accessibility statement: our aims, current status, and how to report a barrier." });
 
 export default function Page() {
   return (

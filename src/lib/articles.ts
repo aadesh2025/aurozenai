@@ -1,7 +1,12 @@
 export type Article = {
   slug: string;
   title: string;
+  metaTitle?: string;
   category: string;
+  // First publication date. Do not treat it as a modification date.
+  date: string;
+  // Set only when the article is materially updated; omit when no reliable date exists.
+  dateModified?: string;
   intro: string;
   takeaways: string[];
   body: { h: string; p: string[] }[];
@@ -12,7 +17,9 @@ export const ARTICLES: Article[] = [
   {
     slug: "identify-high-value-ai-automation-opportunities",
     title: "How to Identify High-Value AI Automation Opportunities",
+    metaTitle: "Identify High-Value AI Automation Opportunities",
     category: "AI Automation",
+    date: "2026-10-15",
     intro: "Not every process deserves automation. The ones that do share a few traits you can check in an afternoon.",
     takeaways: ["Start from frequency and pain, not from technology", "Score candidates on volume, rule clarity, error cost, and access", "Pilot one process before building a program"],
     body: [
@@ -27,7 +34,9 @@ export const ARTICLES: Article[] = [
   {
     slug: "ai-audit-vs-ai-consulting",
     title: "AI Audit vs. AI Consulting: What's the Difference?",
+    metaTitle: "AI Audit vs. AI Consulting: Key Differences",
     category: "AI Auditing",
+    date: "2026-10-15",
     intro: "Both are advisory, but they answer different questions. Picking the wrong one wastes time and budget.",
     takeaways: ["Consulting looks forward: what should we do and in what order", "Auditing looks at what exists, or at how ready you are", "If you already run AI, audit first; if not, start with consulting or a readiness audit"],
     body: [
@@ -42,6 +51,7 @@ export const ARTICLES: Article[] = [
     slug: "when-should-a-business-use-rag",
     title: "When Should a Business Use RAG?",
     category: "RAG and Knowledge Systems",
+    date: "2026-10-15",
     intro: "Retrieval-augmented generation helps an AI answer from your own, changing information. It is not always the right tool.",
     takeaways: ["RAG fits when answers must come from your documents", "It improves relevance but does not guarantee correctness", "Evaluate retrieval and answers on real questions before launch"],
     body: [
@@ -56,6 +66,7 @@ export const ARTICLES: Article[] = [
     slug: "integrating-ai-into-existing-business-software",
     title: "Integrating AI Into Existing Business Software",
     category: "Implementation and Integration",
+    date: "2026-10-15",
     intro: "You rarely need to replace your stack. You need to know what each tool will let you do.",
     takeaways: ["Feasibility depends on APIs, webhooks, and permissions", "Give the AI layer the least access it needs", "Budget for maintenance when upstream APIs change"],
     body: [
@@ -69,7 +80,9 @@ export const ARTICLES: Article[] = [
   {
     slug: "evaluating-ai-voice-agents",
     title: "What Businesses Should Evaluate Before Deploying AI Voice Agents",
+    metaTitle: "Evaluating AI Voice Agents Before Deployment",
     category: "AI Voice Technology",
+    date: "2026-10-15",
     intro: "Voice raises the bar on speed and reliability. A pause that is fine in chat is awkward on a phone call.",
     takeaways: ["Measure end-to-end latency, not just model speed", "Check telephony compatibility early", "Always define when and how a human takes over"],
     body: [

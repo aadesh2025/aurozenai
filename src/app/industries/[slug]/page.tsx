@@ -7,6 +7,7 @@ import { SERVICES } from "@/lib/services";
 import { Btn, Card, FinalCta, Hero, Related, Section } from "@/components/ui";
 import { BeforeAfter } from "@/components/demos/BeforeAfter";
 import { FaqList } from "@/components/FaqList";
+import { createPageMetadata } from "@/lib/seo";
 
 type P = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => INDUSTRIES.map((i) => ({ slug: i.slug }));
@@ -14,7 +15,9 @@ export const generateStaticParams = () => INDUSTRIES.map((i) => ({ slug: i.slug 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const i = INDUSTRIES.find((x) => x.slug === slug);
-  return i ? { alternates: { canonical: `/industries/${i.slug}` }, title: `AI for ${i.name}`, description: i.intro } : {};
+  if (!i) return {};
+  const title = `AI for ${i.name}`;
+  return createPageMetadata({ pathname: `/industries/${i.slug}`, title, description: i.intro });
 }
 
 export default async function IndustryPage({ params }: P) {
@@ -29,6 +32,7 @@ export default async function IndustryPage({ params }: P) {
         title={`AI for ${i.name.toLowerCase()}`}
         text={i.intro}
         trail={[["Industries"], [i.name]]}
+        breadcrumbPath={`/industries/${i.slug}`}
         aside={
           <div className="card p-7">
             <h2 className="font-ui text-sm font-medium text-muted">Common problems</h2>

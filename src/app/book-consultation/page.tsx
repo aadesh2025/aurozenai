@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Hero } from "@/components/ui";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/book-consultation" }, description: "Book a call with AUROZEN AI about your process, your tools, and whether AI fits.", title: "Book a Consultation" };
+export const metadata: Metadata = createPageMetadata({ pathname: "/book-consultation", title: "Book a Consultation", description: "Book a call with AUROZEN AI about your process, your tools, and whether AI fits." });
 
 export default function Page() {
   return (
     <>
-      <Hero title="Book a consultation" text="Pick a time that suits you. No obligation." trail={[["Consulting & Auditing"], ["Book a Consultation"]]} />
+      <Hero title="Book a consultation" text="Pick a time that suits you. No obligation." trail={[["Consulting & Auditing"], ["Book a Consultation"]]} breadcrumbPath="/book-consultation" />
       <section className="mx-auto w-full max-w-7xl px-6 pb-20">
         <div className="grid gap-4 md:grid-cols-2">
           {SITE.bookings.filter((b) => b.audience === "client").map((b) => (
