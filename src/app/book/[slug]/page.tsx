@@ -29,6 +29,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const b = SITE.bookings.find((x) => x.slug === slug);
   if (!b) notFound();
   const back = b.audience === "partner" ? ["/partners", "Partner With Us"] : ["/book-consultation", "All meeting types"];
+  const contactEmail = b.audience === "partner" ? SITE.emails.partnership : SITE.emails.sales;
   return (
     <section className="mx-auto w-full max-w-5xl px-4 pb-16 pt-28 md:pt-32">
       <Link href={back[0]} className="text-sm text-muted transition hover:text-ink">← {back[1]}</Link>
@@ -46,6 +47,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       </div>
       <div className="mt-8"><BookingFrame slug={b.slug} title={b.title} /></div>
       <p className="mt-5 text-center text-xs text-muted">Free · No obligation · Times shown in your timezone · You can reschedule from the confirmation email</p>
+      <p className="mt-3 text-center text-sm text-muted">Questions? Email <a href={`mailto:${contactEmail}`} className="text-accent underline underline-offset-4">{contactEmail}</a>.</p>
     </section>
   );
 }

@@ -14,7 +14,7 @@ export default function Page() {
         ["Our aim", "We aim to make this website usable with a keyboard and assistive technology. It uses semantic HTML, a skip-to-content link, visible focus states, labelled form fields, responsive layouts, and reduced-motion support for animation."],
         ["Status", "Accessibility has not yet been independently audited. We do not claim conformance with WCAG or any certification. Testing is planned and results will be published here."],
         ["Known limitations", "[TO BE FILLED after testing.] Interactive diagrams and demos may have gaps we have not yet identified. Embedded third-party content, such as a future scheduling tool, may not meet our standards."],
-        ["Tell us about a problem", `Email ${SITE.email} with the page and what went wrong. We will review reports and work to fix them.`],
+        ["Tell us about a problem", `Email ${SITE.emails.general} with the page and what went wrong. We will review reports and work to fix them.`],
       ]}
     />
   );

@@ -3,6 +3,7 @@ import { createPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Btn, FinalCta, Hero, Section } from "@/components/ui";
 import { CapabilityStatus } from "@/components/demos/CapabilityStatus";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({ pathname: "/company/about", title: "About", description: "AUROZEN AI is an early-stage AI consultancy and implementation company, built from India for international clients." });
 
@@ -46,6 +47,9 @@ export default function About() {
           <p className="max-w-xl text-lg leading-relaxed text-ink/85">We are building toward consulting, automation, agents, knowledge systems, and voice for businesses across the US, UK, Canada, Australia, Europe, and India, alongside our own SaaS product, VICERO. We grow capabilities as we can support them well, and we say so plainly.</p>
           <div className="card p-6"><h3 className="font-ui text-lg">Want to help build it?</h3><p className="mt-2 text-sm text-muted">We are looking for sales partners, business developers, and AI specialists on flexible, clearly agreed terms.</p><Link href="/partners" className="mt-4 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm text-paper">See opportunities</Link></div>
         </div>
+      </Section>
+      <Section title="Contact the founder">
+        <p className="max-w-2xl text-muted">For founder or CEO communication, email <a href={`mailto:${SITE.emails.founder}`} className="text-accent underline underline-offset-4">{SITE.emails.founder}</a>.</p>
       </Section>
       <FinalCta />
     </>

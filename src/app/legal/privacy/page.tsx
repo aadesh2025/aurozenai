@@ -19,10 +19,10 @@ export default function Page() {
         "Which privacy laws apply, based on who you serve (India, EU/UK, California, Canada, Australia)",
       ]}
       sections={[
-        ["Who we are", `This website is operated by AUROZEN AI, an AI consultancy based in India (legal name and registration details: [TO BE CONFIRMED]). Contact: ${SITE.email}. This policy covers this website only. The VICERO platform (${SITE.product.appUrl}) and client projects have separate terms and notices.`],
-        ["Information we collect", ["Information you submit through our forms: name, business email, company, country, industry, service of interest, project description, existing systems, preferred contact method, and for support requests, the issue description and affected service.", "Basic technical data processed by our hosting infrastructure when you visit (for example IP address and request logs). We do not currently run analytics or advertising trackers on this website.", "Please do not include confidential, sensitive, or regulated personal data in forms."]],
+        ["Who we are", `This website is operated by AUROZEN AI, an AI consultancy based in India (legal name and registration details: [TO BE CONFIRMED]). Contact: ${SITE.emails.general}. This policy covers this website only. The VICERO platform (${SITE.product.appUrl}) and client projects have separate terms and notices.`],
+        ["Information we collect", ["Information you submit through our forms: name, email, message, optional service selection for project or support requests, and role or partnership details when provided.", "Basic technical data processed by our hosting infrastructure when you visit (for example IP address and request logs). We do not currently run analytics or advertising trackers on this website.", "Please do not include confidential, sensitive, or regulated personal data in forms."]],
         ["How we use it", "To respond to your inquiry, schedule conversations, prepare proposals, provide requested services and support, keep the website secure, prevent abuse, and meet legal obligations. We do not sell your personal information."],
-        ["Where it goes", ["Form submissions are delivered to our business mailbox and may be stored in our own records. [CONFIRM: email provider, hosting provider, and any workflow or CRM tools receiving submissions.]", "We may share information with service providers who help us run the website and business, with professional advisers, or where required by law. We will list providers once confirmed."]],
+        ["Where it goes", [`When SMTP is configured, website form submissions are sent through Hostinger Email to the relevant department alias. The aliases deliver to our primary mailbox at ${SITE.emails.founder}; messages may also be retained in our business records. [CONFIRM retention periods and any other systems that receive or store submissions.]`, "We may share information with service providers who help us run the website and business, with professional advisers, or where required by law. We will list providers once confirmed."]],
         ["AI processing", "Submissions are not currently processed by AI systems on this website. If that changes (for example AI-assisted triage of inquiries), this policy will be updated before it starts. AI demonstrations on the site run in your browser using sample data and do not send what you type to a server."],
         ["International transfers", "We operate from India and our providers may process data in other countries. [CONFIRM: provider locations and any transfer safeguards for visitors from the EU/UK.]"],
         ["Retention", "We keep inquiry information only as long as needed for the purpose it was collected, for our legal obligations, or to resolve disputes. [DEFINE: specific periods, for example inquiries that do not become projects.]"],
@@ -32,7 +32,7 @@ export default function Page() {
         ["Children", "This website is for businesses and is not directed at children. We do not knowingly collect children's information."],
         ["Third-party links", "Links to other sites, including VICERO, are governed by those sites' own privacy practices."],
         ["Changes", "We will update this page when practices change and revise the date above."],
-        ["Contact", `Privacy questions: ${SITE.email}.`],
+        ["Contact", `Privacy questions: ${SITE.emails.general}.`],
       ]}
     />
   );

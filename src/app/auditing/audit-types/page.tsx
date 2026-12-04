@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
-import { PRICING } from "@/lib/site";
+import { PRICING, SITE } from "@/lib/site";
 import { Btn, FinalCta, Hero, Section } from "@/components/ui";
 
 export const metadata: Metadata = createPageMetadata({
@@ -36,6 +36,7 @@ export default function AuditTypes() {
           ))}
         </div>
         <p className="mt-6 text-sm text-muted">An audit is not formal certification, regulatory approval, or a security guarantee. After the audit you can implement with AUROZEN, your own team, or another provider.</p>
+        <p className="mt-4 text-sm text-muted">For audit scope and pricing enquiries, email <a href={`mailto:${SITE.emails.sales}`} className="text-accent underline underline-offset-4">{SITE.emails.sales}</a>.</p>
       </Section>
       <FinalCta />
     </>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
-import { PRICING } from "@/lib/site";
+import { PRICING, SITE } from "@/lib/site";
 import { Btn, FinalCta, Hero, Section } from "@/components/ui";
 import { LevelPicker } from "@/components/demos/LevelPicker";
 
@@ -17,6 +17,7 @@ export default function Levels() {
       <Section title="Compare the levels" lede="Select a level to see what changes. Everything is scoped to your situation.">
         <LevelPicker />
       </Section>
+      <p className="mx-auto max-w-7xl px-6 pb-8 text-sm text-muted">Pricing and scope questions? Email <a href={`mailto:${SITE.emails.sales}`} className="text-accent underline underline-offset-4">{SITE.emails.sales}</a>.</p>
       <FinalCta title="Which level fits you?" label="Book a consultation" href="/book-consultation" />
     </>
   );

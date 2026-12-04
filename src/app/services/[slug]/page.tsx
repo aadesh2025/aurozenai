@@ -94,6 +94,7 @@ export default async function ServicePage({ params }: P) {
         <Btn href="/start-project">{s.cta}</Btn>
         <Btn href="/book-consultation" ghost>Book a consultation</Btn>
         {price && <span className="font-mono text-sm text-accent">{s.name}: starting at {price}</span>}
+        <a href={`mailto:${SITE.emails.sales}`} className="self-center text-sm text-accent underline underline-offset-4">Email {SITE.emails.sales}</a>
       </Hero>
 
       <Container className="grid gap-12 pb-20 pt-6 lg:grid-cols-[200px_1fr] lg:gap-16">

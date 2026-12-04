@@ -1,17 +1,16 @@
 import { createHash } from "node:crypto";
 import { isIP } from "node:net";
-import { appendFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { SITE } from "@/lib/site";
+import { EMAILS, isLeadForm, LEAD_FORMS, type LeadForm } from "@/lib/emails";
+import { SERVICE_OPTIONS } from "@/lib/site";
 
 const MAX_BODY_BYTES = 8 * 1024;
 const MAX_MESSAGE_LENGTH = 4_000;
-const ALLOWED_FORMS = new Set(["contact", "start-project", "support"]);
-const ALLOWED_FIELDS = new Set(["form", "website", "name", "email", "message"]);
+const ALLOWED_FIELDS = new Set(["form", "website", "name", "email", "service", "message"]);
+const ALLOWED_SERVICES = new Set(SERVICE_OPTIONS);
 const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
 const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 const hasRateLimitConfig = Boolean(upstashUrl || upstashToken);
@@ -27,12 +26,13 @@ const developmentBuckets = new Map<string, { startedAt: number; count: number }>
 type BodyResult = { ok: true; value: unknown } | { ok: false; status: number; error: string };
 type PayloadResult =
   | { ok: true; honeypot: true }
-  | { ok: true; honeypot: false; form: string; fields: Record<string, string> }
+  | { ok: true; honeypot: false; form: LeadForm; fields: { name: string; email: string; service?: string; message: string } }
   | { ok: false; status: number; error: string };
 
 const json = (body: Record<string, unknown>, status = 200, headers?: HeadersInit) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+const isValidEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({
   "&": "&amp;",
   "<": "&lt;",
@@ -123,24 +123,32 @@ function validatePayload(value: unknown): PayloadResult {
   if (Object.keys(body).some((key) => !ALLOWED_FIELDS.has(key))) {
     return { ok: false, status: 422, error: "Invalid request fields" };
   }
-  if (typeof body.form !== "string" || !ALLOWED_FORMS.has(body.form)) {
+  if (!isLeadForm(body.form)) {
     return { ok: false, status: 422, error: "Invalid form type" };
   }
   if (typeof body.name !== "string" || typeof body.email !== "string" || typeof body.message !== "string") {
     return { ok: false, status: 422, error: "Name, email, and message are required" };
   }
 
-  const name = body.name.trim();
+  const name = oneLine(body.name);
   const email = body.email.trim();
   const message = body.message.trim();
   if (!name || name.length > 200 || !message || message.length > MAX_MESSAGE_LENGTH) {
     return { ok: false, status: 422, error: "Name or message is invalid" };
   }
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || !isValidEmail(email)) {
     return { ok: false, status: 422, error: "A valid email is required" };
   }
+  if (body.service !== undefined && (typeof body.service !== "string" || (body.service && !ALLOWED_SERVICES.has(body.service)))) {
+    return { ok: false, status: 422, error: "Invalid service selection" };
+  }
 
-  return { ok: true, honeypot: false, form: body.form, fields: { name, email, message } };
+  return {
+    ok: true,
+    honeypot: false,
+    form: body.form,
+    fields: { name, email, ...(typeof body.service === "string" && body.service ? { service: body.service } : {}), message },
+  };
 }
 
 export async function POST(request: Request) {
@@ -180,91 +188,132 @@ export async function POST(request: Request) {
   if (validated.honeypot) return json({ ok: true });
 
   const { form, fields } = validated;
-  const payload = { form, receivedAt: new Date().toISOString(), fields };
-  const user = process.env.GMAIL_USER ?? "aurozenai@gmail.com";
-  let delivered = false;
+  const recipient = LEAD_FORMS[form].recipient;
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPortValue = process.env.SMTP_PORT?.trim();
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPassword = process.env.SMTP_PASSWORD;
+  const smtpFromEmail = process.env.SMTP_FROM_EMAIL?.trim();
+  const smtpFromName = process.env.SMTP_FROM_NAME?.trim();
+  const missingConfig = [
+    ["SMTP_HOST", smtpHost],
+    ["SMTP_PORT", smtpPortValue],
+    ["SMTP_USER", smtpUser],
+    ["SMTP_PASSWORD", smtpPassword],
+    ["SMTP_FROM_EMAIL", smtpFromEmail],
+    ["SMTP_FROM_NAME", smtpFromName],
+  ].filter(([, value]) => !value).map(([name]) => name);
 
-  const pass = process.env.GMAIL_APP_PASSWORD;
-  if (pass) {
-    try {
-      const transport = nodemailer.createTransport({
-        service: "gmail",
-        auth: { user, pass },
-        connectionTimeout: 8_000,
-        greetingTimeout: 8_000,
-        socketTimeout: 8_000,
-      });
-      const rows = Object.entries(fields).map(([key, value]) => `<tr><td style="padding:4px 12px 4px 0"><b>${escapeHtml(key)}</b></td><td>${escapeHtml(value).replace(/\n/g, "<br>")}</td></tr>`).join("");
-      await transport.sendMail({
-        from: `AUROZEN AI Website <${user}>`,
-        to: user,
-        replyTo: fields.email,
-        subject: `[AUROZEN AI] New ${form} inquiry from ${oneLine(fields.name)}`,
-        html: `<table>${rows}</table>`,
-        text: Object.entries(fields).map(([key, value]) => `${key}: ${value}`).join("\n"),
-      });
-      delivered = true;
-    } catch (error) {
-      console.error("[lead] gmail delivery failed", errorName(error));
-    }
+  if (missingConfig.length) {
+    console.error("[lead] SMTP configuration missing", missingConfig);
+    return json({ ok: false, error: "Email delivery is not configured. Please email us directly.", contactEmail: recipient }, 503);
   }
 
-  if (!delivered) {
-    const subject = `[AUROZEN AI] New ${form} inquiry from ${oneLine(fields.name)}`;
-    const key = process.env.WEB3FORMS_KEY;
-    const body = JSON.stringify({ ...fields, _subject: subject, _template: "table", _captcha: "false" });
-    try {
-      const response = key
-        ? await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "content-type": "application/json", accept: "application/json" },
-            body: JSON.stringify({ access_key: key, subject, from_name: "AUROZEN AI Website", replyto: fields.email, ...fields }),
-            signal: AbortSignal.timeout(8_000),
-          })
-        : await fetch(`https://formsubmit.co/ajax/${user}`, {
-            method: "POST",
-            headers: { "content-type": "application/json", accept: "application/json", origin: SITE.url, referer: `${SITE.url}/` },
-            body,
-            signal: AbortSignal.timeout(8_000),
-          });
-      const result = await response.json().catch(() => null) as { success?: boolean | string } | null;
-      if (response.ok && (result?.success === true || result?.success === "true")) delivered = true;
-      else console.error("[lead] relay rejected the request", response.status);
-    } catch (error) {
-      console.error("[lead] relay request failed", errorName(error));
-    }
+  const smtpPort = Number(smtpPortValue);
+  if (
+    !smtpHost ||
+    smtpHost.toLowerCase() !== "smtp.hostinger.com" ||
+    !Number.isInteger(smtpPort) ||
+    (smtpPort !== 465 && smtpPort !== 587) ||
+    !smtpUser ||
+    smtpUser.toLowerCase() !== EMAILS.founder ||
+    !smtpPassword ||
+    !smtpFromEmail ||
+    smtpFromEmail.toLowerCase() !== EMAILS.founder ||
+    !smtpFromName ||
+    /[\r\n]/.test(smtpFromName)
+  ) {
+    console.error("[lead] SMTP configuration is invalid");
+    return json({ ok: false, error: "Email delivery is not configured correctly. Please email us directly.", contactEmail: recipient }, 503);
   }
 
-  const hook = process.env.LEAD_WEBHOOK_URL;
-  if (hook) {
-    try {
-      const response = await fetch(hook, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (response.ok) delivered = true;
-      else console.error("[lead] webhook rejected the request", response.status);
-    } catch (error) {
-      console.error("[lead] webhook request failed", errorName(error));
-    }
+  const transport = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpPort === 465,
+    ...(smtpPort === 587 ? { requireTLS: true } : {}),
+    auth: { user: smtpUser, pass: smtpPassword },
+    tls: { minVersion: "TLSv1.2" },
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 8_000,
+  });
+  const receivedAt = new Date();
+  const receivedAtText = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "long",
+    timeZone: "UTC",
+  }).format(receivedAt);
+  const formDetails = LEAD_FORMS[form];
+  const safeName = oneLine(fields.name).slice(0, 200);
+  const messageHtml = escapeHtml(fields.message).replace(/\n/g, "<br>");
+  const notificationText = [
+    "AUROZEN AI — New website enquiry",
+    `Submission type: ${formDetails.label}`,
+    `Name: ${fields.name}`,
+    `Contact email: ${fields.email}`,
+    ...(fields.service ? [`Service: ${fields.service}`] : []),
+    `Received (UTC): ${receivedAt.toISOString()} (${receivedAtText})`,
+    "",
+    fields.message,
+  ].join("\n");
+  const notificationHtml = `
+    <div style="max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#171723">
+      <div style="padding:20px 24px;background:#11111a;color:#fff;border-radius:12px">
+        <p style="margin:0;color:#c5baff;font-size:12px;letter-spacing:1px">AUROZEN AI</p>
+        <h1 style="margin:10px 0 0;font-size:22px">New ${escapeHtml(formDetails.label)}</h1>
+      </div>
+      <table style="width:100%;margin-top:20px;border-collapse:collapse">
+        <tbody>
+          <tr><th align="left" style="padding:10px;border-bottom:1px solid #e8e8ef">Name</th><td style="padding:10px;border-bottom:1px solid #e8e8ef">${escapeHtml(fields.name)}</td></tr>
+          <tr><th align="left" style="padding:10px;border-bottom:1px solid #e8e8ef">Contact email</th><td style="padding:10px;border-bottom:1px solid #e8e8ef">${escapeHtml(fields.email)}</td></tr>
+          ${fields.service ? `<tr><th align="left" style="padding:10px;border-bottom:1px solid #e8e8ef">Service</th><td style="padding:10px;border-bottom:1px solid #e8e8ef">${escapeHtml(fields.service)}</td></tr>` : ""}
+          <tr><th align="left" style="padding:10px;border-bottom:1px solid #e8e8ef">Submission type</th><td style="padding:10px;border-bottom:1px solid #e8e8ef">${escapeHtml(formDetails.label)}</td></tr>
+          <tr><th align="left" style="padding:10px;border-bottom:1px solid #e8e8ef">Received (UTC)</th><td style="padding:10px;border-bottom:1px solid #e8e8ef">${escapeHtml(receivedAt.toISOString())} (${escapeHtml(receivedAtText)})</td></tr>
+          <tr><th align="left" valign="top" style="padding:10px">Message</th><td style="padding:10px">${messageHtml}</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  const notificationSubject = `[AUROZEN AI] ${formDetails.subject} from ${safeName}`;
+
+  try {
+    const info = await transport.sendMail({
+      from: { name: smtpFromName, address: smtpFromEmail },
+      to: recipient,
+      replyTo: { name: fields.name, address: fields.email },
+      subject: notificationSubject,
+      text: notificationText,
+      html: notificationHtml,
+    });
+    const accepted = info.accepted.some((address) => address.toLowerCase() === recipient.toLowerCase());
+    if (!accepted) throw new Error("SMTP did not accept the department recipient");
+  } catch (error) {
+    console.error("[lead] SMTP notification failed", errorName(error));
+    return json({ ok: false, error: "We could not send your message. Please email us directly.", contactEmail: recipient }, 503);
   }
 
-  if (!delivered && process.env.NODE_ENV !== "production") {
-    try {
-      const directory = path.join(process.cwd(), "leads");
-      await mkdir(directory, { recursive: true });
-      await appendFile(path.join(directory, "leads.jsonl"), JSON.stringify(payload) + "\n");
-      delivered = true;
-    } catch (error) {
-      console.error("[lead] development file fallback failed", errorName(error));
-    }
+  try {
+    await transport.sendMail({
+      from: { name: smtpFromName, address: smtpFromEmail },
+      to: fields.email,
+      replyTo: recipient,
+      subject: "We received your message | AUROZEN AI",
+      text: `Hello ${fields.name},\n\nThank you for contacting AUROZEN AI. We received your ${formDetails.label.toLowerCase()} and will review it.\n\nIf you need to add information, reply to this email.\n\nAUROZEN AI`,
+      html: `
+        <div style="max-width:600px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#171723">
+          <div style="padding:20px 24px;background:#11111a;color:#fff;border-radius:12px">
+            <p style="margin:0;color:#c5baff;font-size:12px;letter-spacing:1px">AUROZEN AI</p>
+            <h1 style="margin:10px 0 0;font-size:22px">We received your message</h1>
+          </div>
+          <p style="margin-top:24px">Hello ${escapeHtml(fields.name)},</p>
+          <p>Thank you for contacting AUROZEN AI. We received your ${escapeHtml(formDetails.label.toLowerCase())} and will review it.</p>
+          <p>If you need to add information, reply to this email.</p>
+          <p style="margin-top:28px;color:#5b5b6c">AUROZEN AI</p>
+        </div>`,
+    });
+  } catch (error) {
+    console.error("[lead] submitter confirmation failed", errorName(error));
   }
 
-  if (!delivered) {
-    console.error("[lead] no delivery channel accepted the request");
-    return json({ ok: false, error: `Could not deliver your message. Please email ${user} directly.` }, 503);
-  }
   return json({ ok: true });
 }

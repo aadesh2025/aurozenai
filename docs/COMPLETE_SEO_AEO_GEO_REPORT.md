@@ -158,7 +158,7 @@ This is one synthetic browser run, not field Core Web Vitals or a Lighthouse sco
 
 **Status: PARTIAL**
 
-The deployed public contact email at the time of this audit was a Gmail address rather than a domain email. Official social profile URLs are not configured, and `sameAs` is therefore omitted. The repository lists India, the United States, the United Kingdom, Canada, and Australia as service markets; the owner should confirm those are accurate. Legal pages exist, but the Legal Centre explicitly says they are drafts pending legal review.
+The deployed public contact email at the time of this audit was not a domain-based business address. Official social profile URLs are not configured, and `sameAs` is therefore omitted. The repository lists India, the United States, the United Kingdom, Canada, and Australia as service markets; the owner should confirm those are accurate. Legal pages exist, but the Legal Centre explicitly says they are drafts pending legal review.
 
 No backlink database, brand-mention monitoring, verified business directory, or partnership data was available. No directory submissions or outreach were performed. Prioritize accurate company/contact facts, legal review, and genuine partner/customer references only when authorized; never buy links or publish unverified case studies.
 

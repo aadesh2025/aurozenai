@@ -12,7 +12,10 @@ export default function Page() {
       <Section title="When a custom implementation helps">
         <Bullets items={["Help configuring the platform", "Knowledge-base setup", "Integration with existing software", "Custom workflows", "Additional business-specific functionality", "Deployment guidance", "Ongoing support"]} />
       </Section>
-      <FinalCta title="Discuss your implementation" label="Contact AUROZEN AI" href="/contact" />
+      <Section>
+        <p className="text-sm text-muted">For website development and implementation enquiries, email <a href={`mailto:${SITE.emails.sales}`} className="text-accent underline underline-offset-4">{SITE.emails.sales}</a>.</p>
+      </Section>
+      <FinalCta title="Discuss your implementation" label="Start a project" href="/start-project" />
     </>
   );
 }

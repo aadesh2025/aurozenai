@@ -1,3 +1,5 @@
+import { EMAILS } from "@/lib/emails";
+
 // Single source of truth for site config. Items marked TODO need real values from Aadesh.
 
 // Canonical public origin. Every canonical, sitemap, Open Graph and JSON-LD URL derives from this.
@@ -29,7 +31,7 @@ export const SITE = {
   social: [] as string[],
   description:
     "AUROZEN AI is an AI consultancy and automation agency. We assess AI opportunities, automate workflows, and build AI agents, chatbots and knowledge systems.",
-  email: "aurozenai@gmail.com",
+  emails: EMAILS,
   // TODO: confirm product name + public URLs for the SaaS
   product: { name: "VICERO", appUrl: "https://vicero-ai.vercel.app/" as string | null },
   calProfile: "https://cal.com/aurozen-ai",

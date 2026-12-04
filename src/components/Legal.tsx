@@ -4,6 +4,17 @@ import { Toc } from "./Toc";
 import { SITE } from "@/lib/site";
 
 export type LegalSection = [heading: string, body: string | string[]];
+const PUBLIC_EMAILS = Object.values(SITE.emails);
+const EMAIL_PATTERN = new RegExp(`(${PUBLIC_EMAILS.map((email) => email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+
+function linkEmails(text: string) {
+  return text.split(EMAIL_PATTERN).map((part, index) => {
+    const email = PUBLIC_EMAILS.find((candidate) => candidate === part);
+    return email
+      ? <a key={`${email}-${index}`} href={`mailto:${email}`} className="text-accent underline underline-offset-4">{email}</a>
+      : part;
+  });
+}
 
 const DOCS: [string, string][] = [
   ["Privacy Policy", "/legal/privacy"],
@@ -37,7 +48,7 @@ export function Legal({ title, intro, sections, todo }: { title: string; intro?:
             {sections.map(([h, p]) => (
               <section key={h} id={slug(h)} className="scroll-pop scroll-mt-28">
                 <h2 className="text-3xl leading-tight md:text-4xl">{h}</h2>
-                <div className="mt-3 space-y-3 text-[17px] leading-[1.75] text-ink/85">{(Array.isArray(p) ? p : [p]).map((t) => <p key={t}>{t}</p>)}</div>
+                <div className="mt-3 space-y-3 text-[17px] leading-[1.75] text-ink/85">{(Array.isArray(p) ? p : [p]).map((t) => <p key={t}>{linkEmails(t)}</p>)}</div>
               </section>
             ))}
           </div>
@@ -55,7 +66,7 @@ export function Legal({ title, intro, sections, todo }: { title: string; intro?:
           <div className="card p-6">
             <h2 className="font-ui text-lg font-medium">Questions?</h2>
             <p className="mt-2 text-[15.5px] text-muted">For privacy requests or legal notices, email us.</p>
-            <a href={`mailto:${SITE.email}`} className="mt-3 inline-block text-[15.5px] text-accent underline underline-offset-4">{SITE.email}</a>
+            <a href={`mailto:${SITE.emails.general}`} className="mt-3 inline-block text-[15.5px] text-accent underline underline-offset-4">{SITE.emails.general}</a>
           </div>
         </aside>
       </Container>

@@ -20,7 +20,7 @@ export function Footer() {
           <div>
             <Logo size={36} />
             <p className="mt-6 max-w-xs text-base text-ink/55">Engineering intelligent systems for business growth.</p>
-            <a href={`mailto:${SITE.email}`} className="mt-5 block text-base text-ink/80 transition-colors hover:text-ink">{SITE.email}</a>
+            <a href={`mailto:${SITE.emails.general}`} className="mt-5 block text-base text-ink/80 transition-colors hover:text-ink">{SITE.emails.general}</a>
                       </div>
           <FooterCols cols={COLS} />
         </div>

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { Btn, Hero, Section, Pill, Rail } from "@/components/ui";
 import { CompensationDisclosure, RoleBrowser, RoleCard, RoleMatcher, Schedules } from "@/components/partners/PartnerHub";
 import { FaqList } from "@/components/FaqList";
+import { SimpleForm } from "@/components/Forms";
 import { ROLES } from "@/lib/partners";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({
   pathname: "/partners",
@@ -84,6 +86,23 @@ export default function Page() {
 
       <Section title="Questions">
         <div className="grid gap-10 md:grid-cols-[1fr_1.8fr]"><p className="max-w-xs text-muted">Still unsure? Apply and ask. We answer honestly.</p><FaqList items={FAQ} /></div>
+      </Section>
+
+      <Section title="Applications and partnership enquiries" lede="Send career applications to our recruitment inbox or partnership enquiries to the partnerships inbox.">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className="card p-6">
+            <h3 className="font-ui text-xl font-medium">Career applications</h3>
+            <p className="mt-2 text-sm text-muted">Include the role, relevant experience, skills, and availability. Please do not include sensitive personal information.</p>
+            <p className="mt-2 text-sm text-muted">Prefer email? <a href={`mailto:${SITE.emails.careers}`} className="text-accent underline underline-offset-4">{SITE.emails.careers}</a></p>
+            <div className="mt-5"><SimpleForm form="careers" messageLabel="Role and application details" done="Application received. Our recruitment team will review it." /></div>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-ui text-xl font-medium">Partnership enquiries</h3>
+            <p className="mt-2 text-sm text-muted">Describe your organization, the partnership idea, and what you would like to explore.</p>
+            <p className="mt-2 text-sm text-muted">Prefer email? <a href={`mailto:${SITE.emails.partnership}`} className="text-accent underline underline-offset-4">{SITE.emails.partnership}</a></p>
+            <div className="mt-5"><SimpleForm form="partnership" messageLabel="Partnership details" done="Enquiry received. Our partnerships team will review it." /></div>
+          </div>
+        </div>
       </Section>
 
       <section className="px-2 pb-3 md:px-4">

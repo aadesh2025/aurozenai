@@ -26,7 +26,7 @@ Other material issues to validate/fix:
 1. Home page messaging is brand-led and abstract. It does not explicitly identify AUROZEN as an AI consultancy and automation agency in its H1. A search engine and a first-time buyer should understand the core category immediately.
 2. Sitemap uses `new Date()` for every URL on every build, which makes every URL look freshly modified even if the page did not change. Use meaningful last-modified data or omit it.
 3. Sitemap inclusion is built from navigation plus several content arrays. It needs a route-by-route audit for missing indexable service/industry/company pages and accidental inclusion of thin or utility pages.
-4. Site configuration still contains `aurozenai@gmail.com` and the Vercel fallback; verify the actual public contact details and domain before release.
+4. Site configuration previously used an outdated public contact address; use only the verified AUROZEN AI departmental aliases and canonical domain.
 5. Organization JSON-LD has an `areaServed` list including broad regions/countries. Only retain markets that AUROZEN genuinely serves. `sameAs` currently points to the product app URL, not necessarily an official company social profile.
 6. Service page `FAQPage` schema is present. Keep FAQ content visible and factual, but do not expect FAQ rich results on a normal commercial agency site; Google limits FAQ rich results largely to authoritative government and health sites.
 7. Existing portfolio content explicitly labels concepts/prototypes and sample data. Preserve that transparency. Do not describe prototypes as client case studies or imply measured outcomes.
