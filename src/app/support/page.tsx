@@ -5,7 +5,7 @@ import { SimpleForm } from "@/components/Forms";
 import { Hero, Info, Split } from "@/components/ui";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = createPageMetadata({ pathname: "/support", title: "Client Support", description: "Support request form for existing AUROZEN AI clients." });
+export const metadata: Metadata = createPageMetadata({ pathname: "/support", title: "Client Support", description: "Support request form for existing AUROZEN AI clients.", indexable: false });
 
 export default function Page() {
   return (

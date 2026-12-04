@@ -30,8 +30,6 @@ const STATIC_ROUTES: string[] = [
 
 const EXCLUDED_PATHS = new Set([
   "/accessibility",
-  "/assessment",
-  "/book-consultation",
   "/legal/terms",
   "/partners/apply",
   "/products/botforge",

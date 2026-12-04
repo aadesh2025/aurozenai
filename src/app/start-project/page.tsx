@@ -3,7 +3,7 @@ import { createPageMetadata } from "@/lib/seo";
 import { SimpleForm } from "@/components/Forms";
 import { Hero, Info, Split } from "@/components/ui";
 
-export const metadata: Metadata = createPageMetadata({ pathname: "/start-project", title: "Start a Project", description: "Tell AUROZEN AI about your AI or automation project and get a tailored response." });
+export const metadata: Metadata = createPageMetadata({ pathname: "/start-project", title: "Start a Project", description: "Tell AUROZEN AI about your AI or automation project and get a tailored response.", indexable: false });
 
 export default function Page() {
   return (

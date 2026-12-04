@@ -4,7 +4,7 @@ import Link from "next/link";
 import { NAV } from "@/lib/site";
 import { Hero, Section } from "@/components/ui";
 
-export const metadata: Metadata = createPageMetadata({ pathname: "/sitemap", title: "Sitemap", description: "All pages on the AUROZEN AI website." });
+export const metadata: Metadata = createPageMetadata({ pathname: "/sitemap", title: "Sitemap", description: "All pages on the AUROZEN AI website.", indexable: false });
 
 export default function Page() {
   return (
