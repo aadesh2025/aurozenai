@@ -11,9 +11,12 @@ The site is already mostly static and uses Next.js image optimization, self-host
 | Measure | Before | After | Change |
 | --- | ---: | ---: | ---: |
 | Home first-load JavaScript, uncompressed | 562,417 bytes | 529,191 bytes | -33,226 bytes (-5.9%) |
+| VICERO dashboard image | 240,876-byte PNG | 11,078-byte AVIF at 640px | -95.4% bytes |
 | Production build | Existing build diagnostic | `next build` passed | 85 static-generation entries |
 
 The before value is from the existing `.next/diagnostics/route-bundle-stats.json` artifact. A fresh baseline build could not complete because `next.config.ts` contained duplicate `headers()` functions; the duplicate was consolidated before the successful after build. The JavaScript numbers are build diagnostics, not transferred gzip/Brotli sizes.
+
+The image comparison uses the source `public/vicero/light/dashboard.png` size and the live 640px optimized image response with AVIF negotiation. It compares different dimensions and formats, and is a representative mobile-sized request rather than a byte-for-byte codec comparison.
 
 No Lighthouse run, browser trace, or CrUX/RUM data was available in this environment. Therefore, LCP, CLS, and INP field values are not claimed; validate them on representative mobile devices and with production traffic before setting numeric Core Web Vitals targets.
 
