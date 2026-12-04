@@ -27,6 +27,8 @@
 
 Allowing `GPTBot`, `ClaudeBot`, and `Google-Extended` communicates permission for the associated public content to be considered for the providers' described training or grounding uses. It does not guarantee that any provider will use the content. Search and user-triggered tokens have separate purposes; allowing them does not grant access to private routes. Provider policies can change, so review their current documentation before changing this preference.
 
+User-triggered fetchers are not equivalent to automatic crawlers. OpenAI notes that `ChatGPT-User` requests are initiated by a user and robots.txt rules may not apply. The site must therefore enforce authentication and authorization on every private route; robots exclusions are only an additional crawler hint.
+
 ## Middleware, headers, redirects, and rate limits
 
 - No application middleware or proxy file was found. The tracked App Router contains no dashboard, login, account, or admin route.
@@ -55,7 +57,7 @@ The provider feeds returned HTTP 200 when checked. Their contents and IP ranges 
 Production checks made before this repository change:
 
 - `robots.txt`, `sitemap.xml`, and `llms.txt` each returned HTTP 200; `llms.txt` was `text/plain`.
-- The existing production `robots.txt` allowed `Googlebot`, `Bingbot`, `OAI-SearchBot`, `Claude-SearchBot`, and `PerplexityBot`, while disallowing `/api/`. It disallowed all paths for `GPTBot` and `ClaudeBot`, and had no explicit `Google-Extended`, `ChatGPT-User`, `Claude-User`, or `Perplexity-User` groups. The new policy is not live until deployed.
+- Before the push, production `robots.txt` allowed `Googlebot`, `Bingbot`, `OAI-SearchBot`, `Claude-SearchBot`, and `PerplexityBot`, while disallowing `/api/`. It disallowed all paths for `GPTBot` and `ClaudeBot`, and had no explicit `Google-Extended`, `ChatGPT-User`, `Claude-User`, or `Perplexity-User` groups. The post-push state is verified below.
 - The production sitemap parsed as valid XML with 68 distinct URLs. All 68 returned HTTP 200, had canonicals matching their sitemap URLs, and had no `noindex` meta directive or duplicate canonical target.
 - Sample service, industry, company, and contact pages returned HTTP 200 with canonical metadata and `index, follow`. Service content was present in the returned HTML, with crawlable anchors; the core text does not depend on a JavaScript-only interaction.
 - Requests using the `ChatGPT-User`, `Claude-User`, and `Perplexity-User` user-agent strings returned HTTP 200 for a public service page, the logo, and a public VICERO screenshot. These are user-agent behavior tests only; they do not prove the requests came from the providers. `GET /api/lead` returned HTTP 405 (Method Not Allowed) for these requests.
@@ -64,9 +66,9 @@ Production checks made before this repository change:
 
 ## Deployment and external follow-up
 
-The repository rules have been updated, but production still served the old robots policy during this audit. Changes were not deployed from Vercel CLI because that CLI has no credentials in this environment. A push to `main` may trigger the repository's configured deployment integration; after deployment, re-fetch `/robots.txt`, `/sitemap.xml`, `/llms.txt`, representative public pages, and image URLs to confirm the new policy and content remain accessible.
+The change was committed and pushed to `main` as `a080eba`. After the push, production served the updated `robots.txt`; `/robots.txt`, `/sitemap.xml`, and `/llms.txt` each returned HTTP 200. All 68 deployed sitemap URLs were rechecked: every URL returned HTTP 200, had a canonical matching its sitemap URL, had no `noindex`, and had a unique canonical target. All 19 public image URLs (logo, VICERO screenshots, Open Graph image, and Twitter image) returned HTTP 200 after the push. ChatGPT-User, Claude-User, and Perplexity-User user-agent requests still returned HTTP 200 for a service page and representative public images. These user-agent tests do not authenticate the request source.
 
-The remaining external check is Vercel project security: an authorized Vercel project member must inspect Firewall/WAF custom rules, Bot Protection/Attack Mode, Deployment Protection, rate limits, and traffic logs. If any crawler is challenged or denied, compare its source IP against the official feeds above (or provider-prescribed reverse/forward DNS checks) before changing a rule. No firewall, DNS, authentication, or deployment settings were changed by this repository update.
+The Vercel CLI could not inspect deployment logs or project security settings because there are no credentials in this environment. An authorized Vercel project member must still inspect Firewall/WAF custom rules, Bot Protection/Attack Mode, Deployment Protection, rate limits, and traffic logs. If any crawler is challenged or denied, compare its source IP against the official feeds above (or provider-prescribed reverse/forward DNS checks) before changing a rule. No firewall, DNS, or authentication settings were changed by this repository update.
 
 ## Code validation
 
