@@ -2,11 +2,11 @@
 
 - **Assessment date:** 2026-12-05
 - **Production site:** <https://aurozenai.com>
-**Scope:** Next.js application source, dependency tree, tracked source for common credential patterns, and production homepage response. This is a configuration and source review, not a penetration test.
+- **Scope:** Next.js application source, dependency tree, tracked source for common credential patterns, and production homepage response. This is a configuration and source review, not a penetration test.
 
 ## Executive summary
 
-No critical or high-severity vulnerability was confirmed. The public lead endpoint has server-side validation, an 8 KiB request-body limit, a field allowlist, and a honeypot. Its rate-limit identity now uses the final IP in `X-Forwarded-For`, rather than the first potentially client-supplied entry. However, the production Vercel environment currently has no `UPSTASH_REDIS_REST_URL` or `UPSTASH_REDIS_REST_TOKEN`; a safe honeypot-only production request returned HTTP 503 because the endpoint fails closed without distributed rate limiting. Configure these server-side variables before relying on or deploying lead intake.
+No critical or high-severity vulnerability was confirmed. The security-header and asset-loading commit `84d5c1d` is deployed to production. The public lead endpoint has server-side validation, an 8 KiB request-body limit, a field allowlist, and a honeypot. Its rate-limit identity now uses the final IP in `X-Forwarded-For`, rather than the first potentially client-supplied entry. However, the production Vercel environment currently has no `UPSTASH_REDIS_REST_URL` or `UPSTASH_REDIS_REST_TOKEN`; a safe honeypot-only production request returned HTTP 503 because the endpoint fails closed without distributed rate limiting. Configure these server-side variables before relying on lead intake.
 
 The application configures HTTPS-related and browser security headers. The production homepage was reachable over HTTPS during the assessment. The production deployment must be checked again after the pending changes are deployed because the live response observed before deployment still allowed same-origin framing and did not include `upgrade-insecure-requests`.
 
@@ -24,7 +24,7 @@ No confirmed SQL injection, authentication bypass, or other exploitable applicat
 
 | Area | Assessment |
 |---|---|
-| HTTPS enforcement | Production homepage returned HTTP 200 over HTTPS. Vercel serves the production domain and redirects HTTP to HTTPS; HSTS is configured. Verify HTTP and `www` redirects again after deployment. |
+| HTTPS enforcement | Production homepage returned HTTP 200 over HTTPS. HTTP apex and HTTPS `www` requests both returned permanent 308 redirects to the HTTPS apex. HSTS is configured. |
 | Security headers | `next.config.ts` configures HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` disabling camera, microphone, and geolocation. |
 | Content Security Policy | Configured with same-origin defaults, no objects, same-origin base/form actions, Cal.com booking frames, and `frame-ancestors 'none'`. Production also requests insecure-resource upgrades. Inline script/style allowances remain a documented trade-off. |
 | Dependencies | `npm audit` reported zero known vulnerabilities at assessment time. This is a point-in-time registry audit, not a guarantee against undisclosed or future vulnerabilities. |
@@ -42,7 +42,8 @@ No confirmed SQL injection, authentication bypass, or other exploitable applicat
 - `npm run build` — passed with Next.js 16.5.0; generated 85 routes.
 - `npm audit` — 0 vulnerabilities.
 - Tracked-source scan for common API-key and private-key patterns — no matches.
-- Live HTTPS homepage request — HTTP 200; the pre-deployment response included HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
+- Live HTTPS homepage request after deployment — HTTP 200; response included HSTS, CSP with `frame-ancestors 'none'` and `upgrade-insecure-requests`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy`.
+- HTTP apex and HTTPS `www` redirects — both returned HTTP 308 to the HTTPS apex.
 - Safe live lead-endpoint canary with a non-empty honeypot field — HTTP 503; no lead was submitted or email sent.
 
-Recheck the live response headers and HTTP/`www` redirects after each production deployment. This audit does not include authenticated Vercel settings, a full Git-history secret scan, penetration testing, or an end-to-end valid lead submission.
+Recheck the live response headers and HTTP/`www` redirects after each production deployment. This audit does not include a full Git-history secret scan, penetration testing, or an end-to-end valid lead submission. Production lead intake remains unavailable until the missing Upstash variables are configured.
