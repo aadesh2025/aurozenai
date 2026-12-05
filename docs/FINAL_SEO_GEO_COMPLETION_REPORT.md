@@ -22,7 +22,7 @@ This report supersedes earlier audit snapshots where their repository state or p
 | Performance | PARTIAL | Existing report documents production build bundle/image comparisons and optimization patterns. No current Lighthouse run or field LCP/INP/CLS dataset was collected in this task. |
 | Security configuration | PARTIAL | Repository security headers and lead validation/rate limiting remain in place. Production variable names are present in Vercel, but values were not read and SMTP delivery was not tested. A prior live lead API smoke test returned 503 before the Upstash variables were configured. |
 | External company profiles / AI citations | BLOCKED | No social/directory accounts were created or verified, and no AI platform searches were run. Submission copy and a blank visibility scorecard are provided. |
-| Production deployment | PARTIAL | The application was already deployed at task start; no Vercel deployment or DNS changes were made by this documentation/content task. Recheck post-push deployment status. |
+| Production deployment | PASS | Commit `0b41806` was pushed to `main`; Vercel production deployment `dpl_8YMTimDDmZobboSfxJTRhjjLQX9b` reached Ready and is aliased to `https://aurozenai.com` and `https://www.aurozenai.com`. Live route and discovery-file checks passed below. |
 
 ## Completed work
 
@@ -77,9 +77,12 @@ This report supersedes earlier audit snapshots where their repository state or p
 - All 19 public/generated image URLs (logo, product images, OG image, Twitter image) returned HTTP 200 on the local production server.
 - `/book/discovery-call` was `noindex, follow` and excluded from the XML sitemap.
 
-**Production-before-push spot checks: PARTIAL**
+**Production-after-push spot checks: PASS**
 
-- Homepage, robots, sitemap, and `llms.txt` returned HTTP 200. The new n8n article was not yet deployed and returned HTTP 404, as expected before push.
+- Vercel deployment `dpl_8YMTimDDmZobboSfxJTRhjjLQX9b` reached Ready and lists the apex and `www` production aliases.
+- The new n8n article, `sitemap.xml`, `robots.txt`, and `llms.txt` returned HTTP 200 from `https://aurozenai.com`.
+- The live sitemap parsed successfully with 69 URLs, all on the canonical `aurozenai.com` host. `robots.txt` names the canonical sitemap; `llms.txt` links to the new n8n article.
+- The live n8n article contains its expected content and canonical URL `https://aurozenai.com/insights/n8n-ai-workflow-automation`.
 - Vercel production variable-name listing showed SMTP settings, `NEXT_PUBLIC_SITE_URL`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. Secret values were not read.
 - No live lead submission was sent; SMTP delivery and the effect of the Upstash configuration were not verified.
 - The earlier live homepage response had a wildcard `Access-Control-Allow-Origin` header; this repository contains no wildcard CORS configuration. Its source and necessity remain to be resolved in the external Vercel/edge configuration.
@@ -108,7 +111,7 @@ The public portfolio consists of a concept and a prototype, not a verified clien
 
 1. Verify the Domain property and submit the sitemap in Search Console; set up Bing Webmaster Tools and submit the sitemap.
 2. Create/deploy an owner-generated IndexNow key file and run `npm run submit:indexnow` when ready.
-3. Confirm the active deployment includes current Vercel Production environment variables. A name-only listing now shows SMTP, canonical URL, and both Upstash variables; values and runtime operation were not tested. Complete a real, authorized lead submission and confirm receipt before representing lead delivery as working.
+3. Confirm the active deployment includes current Vercel Production environment variables. A name-only listing showed SMTP, canonical URL, and both Upstash variables; values and runtime operation were not tested. Complete a real, authorized lead submission and confirm receipt before representing lead delivery as working.
 4. Review Vercel-level security/CORS settings. A prior live homepage request emitted `Access-Control-Allow-Origin: *`, with no corresponding CORS rule found in this repository; identify the source before changing it.
 5. Confirm legal entity/address/phone, supported markets, existing article dates, author/reviewer credentials, and each directory listing.
 6. Create/verify only owner-approved social and directory profiles; add their URLs to entity `sameAs` only after they are live.
@@ -117,4 +120,4 @@ The public portfolio consists of a concept and a prototype, not a verified clien
 
 ## Final status
 
-**Repository SEO/GEO readiness: PARTIAL.** Code and submission materials are prepared, and the local production build passed the checks above. Search-engine verification, external profile registration, customer proof, IndexNow key deployment, real lead delivery, and AI platform visibility remain owner- or platform-dependent. The n8n article and docs are not considered live until the `main` push's Vercel deployment is verified. This report does not claim that pages are indexed or that AI systems cite the company.
+**Repository SEO/GEO readiness: PARTIAL.** Code and submission materials are prepared, the local production build passed the checks above, and the post-push Vercel deployment and key live routes are verified. Search-engine verification, external profile registration, customer proof, IndexNow key deployment, real lead delivery, and AI platform visibility remain owner- or platform-dependent. This report does not claim that pages are indexed or that AI systems cite the company.
