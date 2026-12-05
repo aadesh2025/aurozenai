@@ -59,6 +59,7 @@ export default async function Article({ params }: P) {
     articleSection: a.category,
     datePublished: a.date,
     ...(a.dateModified ? { dateModified: a.dateModified } : {}),
+    ...(a.sources?.length ? { citation: a.sources.map((source) => source.url) } : {}),
     inLanguage: "en",
     image: [`${SITE.url}/opengraph-image`],
     author: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
@@ -96,6 +97,20 @@ export default async function Article({ params }: P) {
               </section>
             ))}
           </div>
+          {a.sources?.length ? (
+            <section aria-labelledby="article-references" className="mt-14 border-t border-line pt-8">
+              <h2 id="article-references" className="text-xl font-medium">References</h2>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted">
+                {a.sources.map((source) => (
+                  <li key={source.url}>
+                    <a href={source.url} rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+                      {source.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <Link href={`/insights/${next.slug}`} className="card mt-16 block p-6">
             <span className="text-sm text-muted">Next article</span>
             <span className="mt-1 block font-display text-2xl">{next.title}</span>

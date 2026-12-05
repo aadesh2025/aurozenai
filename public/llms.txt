@@ -17,6 +17,7 @@ Partnerships: [partnership@aurozenai.com](mailto:partnership@aurozenai.com)
 - [AI consulting](https://aurozenai.com/services/ai-consulting): Assess AI use cases, prioritize opportunities, and develop an implementation roadmap.
 - [AI auditing](https://aurozenai.com/services/ai-audit): Assess AI readiness, existing systems, or automation opportunities; this is not certification or a security guarantee.
 - [AI automation](https://aurozenai.com/services/ai-automation): Map and automate repetitive business workflows, using AI where it adds value.
+- [n8n AI workflow automation guide](https://aurozenai.com/insights/n8n-ai-workflow-automation): Webhook security, validation, error handling, and approval patterns for AI workflows.
 - [AI agent development](https://aurozenai.com/services/ai-agents): Build agents for defined tasks with approved tools and permissions.
 - [AI chatbot development](https://aurozenai.com/services/ai-chatbots): Build FAQ or business-integrated assistants, scoped to available systems and data.
 - [RAG and knowledge systems](https://aurozenai.com/services/rag-knowledge-systems): Help users retrieve relevant information from business documents; answer accuracy is not guaranteed.

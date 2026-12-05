@@ -44,7 +44,7 @@ export default function About() {
 
       <Section dark title="Where we are headed">
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr]">
-          <p className="max-w-xl text-lg leading-relaxed text-ink/85">We are building toward consulting, automation, agents, knowledge systems, and voice for businesses across the US, UK, Canada, Australia, Europe, and India, alongside our own SaaS product, VICERO. We grow capabilities as we can support them well, and we say so plainly.</p>
+          <p className="max-w-xl text-lg leading-relaxed text-ink/85">We are building toward consulting, automation, agents, knowledge systems, and voice for businesses in India, the US, UK, Canada, and Australia, alongside our own SaaS product, VICERO. We grow capabilities as we can support them well, and we say so plainly.</p>
           <div className="card p-6"><h3 className="font-ui text-lg">Want to help build it?</h3><p className="mt-2 text-sm text-muted">We are looking for sales partners, business developers, and AI specialists on flexible, clearly agreed terms.</p><Link href="/partners" className="mt-4 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm text-paper">See opportunities</Link></div>
         </div>
       </Section>

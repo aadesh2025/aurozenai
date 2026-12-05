@@ -11,6 +11,7 @@ export type Article = {
   takeaways: string[];
   body: { h: string; p: string[] }[];
   related: string[];
+  sources?: { label: string; url: string }[];
 };
 
 export const ARTICLES: Article[] = [
@@ -92,5 +93,75 @@ export const ARTICLES: Article[] = [
       { h: "Handoff and honesty", p: ["Define exactly when a person takes over: caller asks, agent stuck twice, certain topics. Make the transfer smooth and pass along a summary. Check the disclosure and call-recording rules that apply in the places you operate.", "Treat voice as a project with testing and monitoring, not a switch you flip."] },
     ],
     related: ["ai-voice-agents", "ai-chatbots"],
+  },
+  {
+    slug: "n8n-ai-workflow-automation",
+    title: "How to Build Safer n8n AI Workflows",
+    metaTitle: "Safer n8n AI Workflows: A Practical Guide",
+    category: "n8n and AI Automation",
+    date: "2026-12-05",
+    intro: "A practical design guide to webhook security, validation, failure handling, and human approval in n8n workflows that use AI.",
+    takeaways: [
+      "Treat a workflow as an integration contract, not just a chain of nodes",
+      "Validate webhook input and use the least access each step needs",
+      "Design retries and human approval around the consequences of an action",
+    ],
+    body: [
+      {
+        h: "Start with the business event and its contract",
+        p: [
+          "n8n can connect triggers, data transformations, APIs, and AI steps in one workflow. Before adding nodes, write down the event that starts the workflow, the fields it is allowed to accept, the systems it may read or update, and the response the sender should receive.",
+          "For example, a lead-triage workflow might accept a form submission, validate the name and contact address, classify the request, and create a draft CRM record for review. This is an illustrative design, not a deployed AUROZEN AI client project or a promise of conversion results.",
+        ],
+      },
+      {
+        h: "Secure the webhook boundary",
+        p: [
+          "A public webhook URL is an entry point. Choose the authentication method supported by the sender and configure the Webhook node accordingly; n8n documents options including Basic, Header, and JWT authentication. If the sender cannot authenticate, add another verifiable control and rate limiting at the edge rather than trusting a hard-to-guess URL.",
+          "Validate the payload immediately: required fields, types, lengths, allowed values, and any signature or timestamp that the upstream service provides. Reject unexpected data before passing it to an AI model or a system that can write records. Never put API keys or personal data in workflow names, URLs, or logs.",
+        ],
+      },
+      {
+        h: "Keep deterministic work outside the model",
+        p: [
+          "Use ordinary nodes and code for validation, mapping, deduplication, and fixed routing rules. Reserve the model for work that benefits from language understanding, such as summarizing a message or assigning it to a small, defined set of categories.",
+          "Give the model a constrained task and validate its output before using it. A category should match an allowed enum; a proposed CRM update should be checked against the fields and permissions the workflow actually supports. If the output is missing, malformed, or uncertain, route it to a person instead of silently guessing.",
+        ],
+      },
+      {
+        h: "Design failure handling before launch",
+        p: [
+          "APIs time out, credentials expire, and providers return errors. n8n supports workflow-level error handling with an Error Trigger. Use that path to alert an owner with a correlation or execution reference, not a copy of sensitive payloads.",
+          "Retry only when the operation is safe to repeat. A retry of a read is usually different from a retry of a payment, email, or CRM create. Use an idempotency key or a duplicate check where the receiving system supports it, set a bounded retry policy, and make the recovery path visible to whoever operates the workflow.",
+        ],
+      },
+      {
+        h: "Require human approval for consequential actions",
+        p: [
+          "Drafting a reply or tagging a lead can often be automated with review. Sending a message, changing access, issuing a refund, or updating a high-impact record needs a clearer approval boundary. n8n's human-in-the-loop tool pattern can pause an AI agent and ask a reviewer to approve or deny a tool call before it runs.",
+          "Show the reviewer the proposed action and the data that supports it. Record the decision, handle timeouts or denials explicitly, and ensure the workflow cannot proceed as though approval was granted when the approval channel is unavailable.",
+        ],
+      },
+      {
+        h: "Test with representative and adversarial cases",
+        p: [
+          "Build a small test set before connecting production credentials: normal submissions, missing fields, unusually long text, duplicate events, prompt-injection attempts, model timeouts, expired credentials, downstream rate limits, and a denied approval. Check both the final result and the execution history for unintended disclosure.",
+          "Agree on operational measures such as successful completion rate, duplicate rate, manual review volume, failure recovery time, and cost per completed task. These are measurements to collect in the customer's environment, not results to claim in advance.",
+        ],
+      },
+      {
+        h: "Know when a workflow platform is not enough",
+        p: [
+          "n8n is useful when the integration graph is understandable, the event volume fits the hosting and execution model, and the team can own credential rotation and monitoring. A custom service may be more appropriate when strict latency, high-throughput streaming, complex state, or specialized deployment controls dominate.",
+          "The right choice depends on APIs, permissions, data sensitivity, operating ownership, and failure cost. The related AI automation, AI integration, and AI consulting pages explain how AUROZEN AI scopes those trade-offs.",
+        ],
+      },
+    ],
+    related: ["ai-automation", "ai-integration", "ai-agents"],
+    sources: [
+      { label: "n8n Webhook node", url: "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/" },
+      { label: "n8n workflow error handling", url: "https://docs.n8n.io/build/flow-logic/handle-errors-gracefully/" },
+      { label: "n8n human approval for AI tools", url: "https://docs.n8n.io/build/integrate-ai/ai-examples/human-in-the-loop-for-tools/" },
+    ],
   },
 ];

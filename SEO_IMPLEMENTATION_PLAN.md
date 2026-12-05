@@ -6,31 +6,15 @@
 **Reference framework:** [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo), used as an audit taxonomy and research reference. This plan does not vendor or execute its Claude-specific agents.
 **Prepared:** 2026-12-03.
 
+> **Status note (2026-12-05):** This document records the original planning baseline; parts of the diagnosis and workstream text below describe issues that have since been changed. For current repository/production evidence and outstanding actions, use [`docs/FINAL_SEO_GEO_COMPLETION_REPORT.md`](docs/FINAL_SEO_GEO_COMPLETION_REPORT.md) and [`docs/REMAINING_MANUAL_TASKS.md`](docs/REMAINING_MANUAL_TASKS.md). Do not use this baseline as a current implementation checklist without verifying the code.
+
 ---
 
 ## 1. Executive diagnosis
 
-The codebase already has a meaningful SEO foundation:
+The current implementation uses the canonical apex origin, Next.js App Router metadata, generated robots and sitemap routes, a maintained `llms.txt`, and Organization/WebSite, Service/FAQ, Article, CreativeWork, and visible breadcrumb structured data. It has service, industry, company, insights, portfolio, and legal routes with crawlable internal links. The homepage identifies the company as an AI consultancy and automation provider. Work pages distinguish concepts/prototypes from client results.
 
-- Next.js App Router with a global Metadata API configuration.
-- Dynamic metadata and canonical URLs for service pages.
-- `robots.ts` and `sitemap.ts`.
-- Organization / WebSite JSON-LD globally and Service / FAQ JSON-LD on service detail pages.
-- A substantive set of service, industry, work, insight, and company routes.
-- Descriptive service copy, process detail, FAQs, internal links, and explicit caveats that avoid inflated claims.
-
-The largest verified technical risk is **domain consistency**: `src/lib/site.ts` currently defaults `SITE.url` to `https://aurozenai.vercel.app`, while the intended public domain is `https://aurozenai.com`. Until the production environment variable is set correctly and all generated metadata/sitemaps/schema use the same canonical host, canonical signals can point to the wrong domain.
-
-Other material issues to validate/fix:
-
-1. Home page messaging is brand-led and abstract. It does not explicitly identify AUROZEN as an AI consultancy and automation agency in its H1. A search engine and a first-time buyer should understand the core category immediately.
-2. Sitemap uses `new Date()` for every URL on every build, which makes every URL look freshly modified even if the page did not change. Use meaningful last-modified data or omit it.
-3. Sitemap inclusion is built from navigation plus several content arrays. It needs a route-by-route audit for missing indexable service/industry/company pages and accidental inclusion of thin or utility pages.
-4. Site configuration previously used an outdated public contact address; use only the verified AUROZEN AI departmental aliases and canonical domain.
-5. Organization JSON-LD has an `areaServed` list including broad regions/countries. Only retain markets that AUROZEN genuinely serves. `sameAs` currently points to the product app URL, not necessarily an official company social profile.
-6. Service page `FAQPage` schema is present. Keep FAQ content visible and factual, but do not expect FAQ rich results on a normal commercial agency site; Google limits FAQ rich results largely to authoritative government and health sites.
-7. Existing portfolio content explicitly labels concepts/prototypes and sample data. Preserve that transparency. Do not describe prototypes as client case studies or imply measured outcomes.
-8. There is no evidence in this repository review of Search Console access, verified indexation, crawl statistics, backlink profile, or keyword performance. Those must be checked inside the property.
+The remaining work is not a missing metadata/plugin task. It depends on Search Console/Bing data and owner verification, ongoing content review, real customer evidence, field performance measurement, and external account access. The current report and validation outcomes are maintained in [`docs/FINAL_SEO_GEO_COMPLETION_REPORT.md`](docs/FINAL_SEO_GEO_COMPLETION_REPORT.md); do not infer indexing, ranking, citations, or field Core Web Vitals from repository implementation.
 
 **Do not claim a ranking guarantee.** Google explicitly states that no SEO trick guarantees first position. The goal is improved eligibility, discoverability, relevance, trust, and qualified conversions.
 
