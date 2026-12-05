@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { EMAILS, isLeadForm, LEAD_FORMS, type LeadForm } from "@/lib/emails";
+import { getRedis } from "@/lib/redis";
 import { SERVICE_OPTIONS } from "@/lib/site";
 
 const MAX_BODY_BYTES = 8 * 1024;
@@ -16,7 +16,7 @@ const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 const hasRateLimitConfig = Boolean(upstashUrl || upstashToken);
 const distributedLimiter = upstashUrl && upstashToken
   ? new Ratelimit({
-      redis: new Redis({ url: upstashUrl, token: upstashToken }),
+      redis: getRedis(),
       limiter: Ratelimit.slidingWindow(5, "1 m"),
       prefix: "aurozen:lead",
     })
