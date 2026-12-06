@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { EMAILS, isLeadForm, LEAD_FORMS, type LeadForm } from "@/lib/emails";
 import { getRedis } from "@/lib/redis";
-import { SERVICE_OPTIONS } from "@/lib/site";
+import { SERVICE_OPTIONS, SITE } from "@/lib/site";
 
 const MAX_BODY_BYTES = 8 * 1024;
 const MAX_MESSAGE_LENGTH = 4_000;
@@ -302,6 +302,7 @@ export async function POST(request: Request) {
       html: `
         <div style="max-width:600px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#171723">
           <div style="padding:20px 24px;background:#11111a;color:#fff;border-radius:12px">
+            <img src="${SITE.url}/logo-mark.png" alt="AUROZEN AI" width="140" height="140" style="display:block;width:140px;height:140px;max-width:100%;border:0;outline:none;text-decoration:none" />
             <p style="margin:0;color:#c5baff;font-size:12px;letter-spacing:1px">AUROZEN AI</p>
             <h1 style="margin:10px 0 0;font-size:22px">We received your message</h1>
           </div>

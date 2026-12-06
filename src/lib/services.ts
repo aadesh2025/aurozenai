@@ -17,7 +17,7 @@ export type Service = {
   caveat: string;
   faqs: { q: string; a: string }[];
   cta: string;
-  priceKey?: "consulting" | "audit";
+  priceKey?: "consulting" | "audit" | "chatbots";
   related: string[];
 };
 
@@ -162,6 +162,7 @@ export const SERVICES: Service[] = [
     caveat: "A chatbot can be wrong. Design includes fallbacks and escalation.",
     faqs: [{ q: "Which channels?", a: "Website, messaging, and support-desk channels depending on scope." }],
     cta: "Build a Business Chatbot",
+    priceKey: "chatbots",
     related: ["rag-knowledge-systems", "ai-agents", "ai-integration", "ai-voice-agents"],
   },
   {

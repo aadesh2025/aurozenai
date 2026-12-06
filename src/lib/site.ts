@@ -27,8 +27,8 @@ export const SITE = {
     { code: "CA", name: "Canada" },
     { code: "AU", name: "Australia" },
   ],
-  // Official company profiles only. Leave empty until real profiles exist; never point sameAs at a product app.
-  social: [] as string[],
+  // Official company profiles only. Never point sameAs at a product app.
+  social: ["https://www.linkedin.com/company/110106539/"] as string[],
   description:
     "AUROZEN AI is an AI consultancy and automation agency. We assess AI opportunities, automate workflows, and build AI agents, chatbots and knowledge systems.",
   emails: EMAILS,
@@ -44,11 +44,12 @@ export const SITE = {
   clientPortalUrl: null as string | null, // TODO
 };
 
-// Pricing policy: ONLY consulting and auditing may show a starting price.
+// Pricing policy: consulting and chatbots may show a starting price. Amounts are in USD.
 // Set these to the approved amounts, e.g. "$1,500". null => no price is rendered.
 export const PRICING = {
-  consulting: null as string | null,
+  consulting: "$100" as string | null,
   audit: null as string | null,
+  chatbots: "$50/month" as string | null,
 };
 
 export type NavItem = { label: string; href: string; desc?: string };

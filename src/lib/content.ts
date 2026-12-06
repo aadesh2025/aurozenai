@@ -119,7 +119,7 @@ export const FAQ_GROUPS: { group: string; link: string; items: { q: string; a: s
   { group: "Security and privacy", link: "/engineering-standards", items: [{ q: "Are you certified?", a: "We make no certification claims. See Engineering Standards for practices." }] },
   { group: "Deployment", link: "/company/how-we-work", items: [{ q: "Where can it run?", a: "In an agreed environment, subject to feasibility and what we can support." }] },
   { group: "Maintenance and support", link: "/services/ai-support-maintenance", items: [{ q: "Is support included?", a: "Only as agreed. Monthly support is a separate engagement." }] },
-  { group: "Commercial engagement", link: "/contact", items: [{ q: "How do I get a quote?", a: "Describe your project and request a tailored proposal." }] },
+  { group: "Commercial engagement", link: "/contact", items: [{ q: "How do I get a quote?", a: "AI consulting starts at $100, and AI chatbots start from $50/month. Other work is scoped after discovery, and a final quote follows discovery." }] },
 ];
 
 export type IntStatus = "Supported" | "Requires technical validation" | "Requires custom implementation" | "Not currently supported";

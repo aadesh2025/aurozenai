@@ -62,6 +62,12 @@ const ORG = {
       email: SITE.emails.general,
       description: SITE.description,
       slogan: "Engineering intelligent systems for business growth.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Chennai",
+        addressRegion: "Tamil Nadu",
+        addressCountry: "IN",
+      },
       contactPoint: [
         { "@type": "ContactPoint", contactType: "general inquiries", email: SITE.emails.general, url: `${SITE.url}/contact`, availableLanguage: ["en"] },
         { "@type": "ContactPoint", contactType: "sales", email: SITE.emails.sales, url: `${SITE.url}/start-project`, availableLanguage: ["en"] },

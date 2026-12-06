@@ -46,6 +46,13 @@ export default async function ServicePage({ params }: P) {
   const s = getService(slug);
   if (!s) notFound();
   const price = s.priceKey ? PRICING[s.priceKey] : null;
+  const isStartingPriceService = s.priceKey === "consulting" || s.priceKey === "chatbots";
+  const priceLabel = s.priceKey === "chatbots" ? "From" : "Starting at";
+  const priceNote = price
+    ? isStartingPriceService
+      ? "Starting price only. Final quote follows discovery."
+      : "Final scope and proposal depend on your requirements."
+    : "Scope is determined after discovery. Request a tailored proposal.";
   const demo = DEMOS[s.slug];
   const toc = [
     { id: "problems", label: "Problems we solve" },
@@ -68,6 +75,23 @@ export default async function ServicePage({ params }: P) {
       areaServed: SITE.markets.map((m) => ({ "@type": "Country", name: m.name })),
       url: `${SITE.url}/services/${s.slug}`,
       mainEntityOfPage: `${SITE.url}/services/${s.slug}`,
+      ...(price && isStartingPriceService
+        ? {
+            offers:
+              s.priceKey === "chatbots"
+                ? {
+                    "@type": "Offer",
+                    priceSpecification: {
+                      "@type": "UnitPriceSpecification",
+                      priceCurrency: "USD",
+                      price: 50,
+                      billingDuration: 1,
+                      unitCode: "MON",
+                    },
+                  }
+                : { "@type": "Offer", price: 100, priceCurrency: "USD" },
+          }
+        : {}),
     },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ];
@@ -93,7 +117,7 @@ export default async function ServicePage({ params }: P) {
       >
         <Btn href="/start-project">{s.cta}</Btn>
         <Btn href="/book-consultation" ghost>Book a consultation</Btn>
-        {price && <span className="font-mono text-sm text-accent">{s.name}: starting at {price}</span>}
+        {price && <span className="font-mono text-sm text-accent">{priceLabel} {price}</span>}
         <a href={`mailto:${SITE.emails.sales}`} className="self-center text-sm text-accent underline underline-offset-4">Email {SITE.emails.sales}</a>
       </Hero>
 
@@ -161,7 +185,7 @@ export default async function ServicePage({ params }: P) {
           <section className="scroll-pop">
             <H id="faq">Questions</H>
             <div className="mt-6"><FaqList items={s.faqs} /></div>
-            <p className="mt-6 text-sm text-muted">{price ? "Final scope and proposal depend on your requirements." : "Scope is determined after discovery. Request a tailored proposal."} <Link href="/resources/faq" className="text-accent underline underline-offset-4">More FAQs</Link></p>
+            <p className="mt-6 text-sm text-muted">{priceNote} <Link href="/resources/faq" className="text-accent underline underline-offset-4">More FAQs</Link></p>
           </section>
         </div>
       </Container>

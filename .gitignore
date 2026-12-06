@@ -30,6 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# crawler diagnostic snapshots
+*-headers.txt
+*-page.html
+
 # env files (can opt-in for committing if needed)
 .env*
 

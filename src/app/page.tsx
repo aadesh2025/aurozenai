@@ -24,17 +24,22 @@ const TICKER = ["AI consulting", "AI auditing", "Workflow automation", "AI agent
 const FAQ = [
   { q: "Do you only build chatbots?", a: "No. Chatbots are one capability. We also do consulting, audits, automation, agents, knowledge systems, voice, and integrations." },
   { q: "Do I have to replace my existing software?", a: "No. We aim to integrate with the tools you already use, where they offer the access we need." },
-  { q: "What does a project cost?", a: "Implementation work is scoped after discovery and quoted as a tailored proposal." },
+  { q: "What does a project cost?", a: "AI consulting starts at $100, and AI chatbots start from $50/month. Other work is scoped after discovery, and a final quote follows discovery." },
   { q: "Will the AI always be right?", a: "No AI system is. We design for testing, source citations, fallbacks, and human review where it matters." },
   { q: "Where do we start?", a: "Describe your problem above, take the readiness assessment, or book a consultation." },
 ];
 
-export const metadata: Metadata = createPageMetadata({
-  pathname: "/",
-  title: "AI Automation & Consulting Agency",
-  description:
-    "AUROZEN AI helps businesses assess AI opportunities, automate workflows, and build AI agents, chatbots, RAG knowledge systems and voice solutions.",
-});
+const HOME_TITLE = "AUROZEN AI | AI Automation & Consulting Agency";
+
+export const metadata: Metadata = {
+  ...createPageMetadata({
+    pathname: "/",
+    title: HOME_TITLE,
+    description:
+      "AUROZEN AI helps businesses assess AI opportunities, automate workflows, and build AI agents, chatbots, RAG knowledge systems and voice solutions.",
+  }),
+  title: { absolute: HOME_TITLE },
+};
 
 export default function Home() {
   return (
