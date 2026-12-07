@@ -30,14 +30,17 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
       description: a.intro,
       url: `/insights/${a.slug}`,
       images: [{ url: `${SITE.url}/opengraph-image`, width: 1200, height: 630, alt: `${SITE.name} social share image` }],
-      publishedTime: a.date,
-      ...(a.dateModified ? { modifiedTime: a.dateModified } : {}),
+      publishedTime: toArticleDateTime(a.date),
+      ...(a.dateModified ? { modifiedTime: toArticleDateTime(a.dateModified) } : {}),
       authors: ["AUROZEN AI"],
       section: a.category,
     },
     twitter: { card: "summary_large_image", title: `${title} | AUROZEN AI`, description: a.intro, images: [`${SITE.url}/opengraph-image`] },
   };
 }
+
+const toArticleDateTime = (date: string) =>
+  /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? `${date}T00:00:00+05:30` : date;
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -57,8 +60,8 @@ export default async function Article({ params }: P) {
     headline: a.title,
     description: a.intro,
     articleSection: a.category,
-    datePublished: a.date,
-    ...(a.dateModified ? { dateModified: a.dateModified } : {}),
+    datePublished: toArticleDateTime(a.date),
+    ...(a.dateModified ? { dateModified: toArticleDateTime(a.dateModified) } : {}),
     ...(a.sources?.length ? { citation: a.sources.map((source) => source.url) } : {}),
     inLanguage: "en",
     image: [`${SITE.url}/opengraph-image`],
