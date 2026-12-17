@@ -109,23 +109,3 @@ export function IntegrationDirectory() {
     </div>
   );
 }
-
-export function ArticleSearch({ items }: { items: { slug: string; title: string; category: string; intro: string }[] }) {
-  const [s, setS] = useState("");
-  const list = items.filter((i) => (i.title + i.category + i.intro).toLowerCase().includes(s.toLowerCase()));
-  return (
-    <div>
-      <label htmlFor="asearch" className="sr-only">Search articles</label>
-      <input id="asearch" value={s} onChange={(e) => setS(e.target.value)} placeholder="Search articles" className="w-full max-w-md rounded-md border border-line bg-surface-2 px-3.5 py-3 text-base sm:text-sm" />
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {list.map((a) => (
-          <Link key={a.slug} href={`/insights/${a.slug}`} className="card bg-surface-2 p-6 hover:border-violet">
-            <span className="font-mono text-xs text-accent">{a.category}</span>
-            <h2 className="mt-1 font-ui text-lg font-medium">{a.title}</h2>
-            <p className="mt-2 text-sm text-muted">{a.intro}</p>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}

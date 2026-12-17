@@ -264,5 +264,6 @@ Do this straight away. It takes about five minutes.
 
 - Code: `src/lib/insights/` (`service.ts` is the single entry point used by the MCP route, the REST routes and the pages).
 - Tests: `npm test`. Database migrations: `npm run db:generate` after changing `schema.ts`, then `npm run db:migrate`.
-- Local development without touching the real database: set `DATABASE_URL=pglite:./.pglite` in `.env.local`, then run `npx tsx --env-file=.env.local scripts/seed-insights.ts --apply` once to load the original articles.
+- Local development without touching the real database: set `DATABASE_URL=pglite:./.pglite` in `.env.local`. It starts empty; create test articles with the REST API or MCP pointed at `http://localhost:3000`.
+- The original hardcoded articles were moved into the database once (December 2026); the one-time migration script was then removed. It is in the git history (`scripts/seed-insights.ts`) if ever needed.
 - Adding OAuth later (for claude.ai custom connectors): replace `requireAdmin` in `src/app/api/mcp/route.ts` with `mcp-handler`'s `withMcpAuth`. The tools and the service layer do not change.
