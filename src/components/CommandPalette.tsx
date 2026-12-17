@@ -3,13 +3,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NAV } from "@/lib/site";
 import { SERVICES } from "@/lib/services";
-import { ARTICLES, INDUSTRIES } from "@/lib/content";
+import { INDUSTRIES } from "@/lib/content";
 
 type Item = { label: string; href: string; group: string; hint?: string };
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
+  const [articles, setArticles] = useState<{ slug: string; title: string; description: string }[]>([]);
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -18,10 +19,20 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     const m = new Map<string, Item>();
     SERVICES.forEach((s) => m.set(`/services/${s.slug}`, { label: s.name, href: `/services/${s.slug}`, group: "Services", hint: s.short }));
     INDUSTRIES.forEach((i) => m.set(`/industries/${i.slug}`, { label: i.name, href: `/industries/${i.slug}`, group: "Industries", hint: i.intro }));
-    ARTICLES.forEach((a) => m.set(`/insights/${a.slug}`, { label: a.title, href: `/insights/${a.slug}`, group: "Insights" }));
+    articles.forEach((a) => m.set(`/insights/${a.slug}`, { label: a.title, href: `/insights/${a.slug}`, group: "Insights", hint: a.description }));
     NAV.forEach((g) => g.items?.forEach((i) => !m.has(i.href) && m.set(i.href, { label: i.label, href: i.href, group: g.label, hint: i.desc })));
     [["Start a project", "/start-project"], ["Contact", "/contact"], ["Legal Centre", "/legal"]].forEach(([label, href]) => m.set(href, { label, href, group: "Quick links" }));
     return [...m.values()];
+  }, [articles]);
+
+  // Published articles come from the public API, so new ones appear without a redeploy.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch("/api/articles", { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (Array.isArray(d?.articles)) setArticles(d.articles); })
+      .catch(() => {});
+    return () => ctrl.abort();
   }, []);
 
   const results = useMemo(() => {

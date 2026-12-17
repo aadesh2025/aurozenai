@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-      "frame-src 'self' https://cal.com https://*.cal.com",
+      "frame-src 'self' https://cal.com https://*.cal.com https://www.youtube-nocookie.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Insights cover images stored in Vercel Blob (only the insights/ folder).
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/insights/**" }],
+  },
+  async rewrites() {
+    return [
+      // Plain Markdown copy of each article for AI tools: /insights/<slug>.md
+      { source: "/insights/:slug([a-z0-9-]+).md", destination: "/insights/:slug/md" },
+    ];
   },
   async redirects() {
     return [

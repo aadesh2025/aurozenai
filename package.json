@@ -10,7 +10,8 @@
     "submit:indexnow": "node scripts/submit-indexnow.mjs",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "seed:insights": "tsx scripts/seed-insights.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
