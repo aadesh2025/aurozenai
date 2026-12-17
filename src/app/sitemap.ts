@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { SITE, NAV } from "@/lib/site";
 import { ROLES } from "@/lib/partners";
-import { ARTICLES, INDUSTRIES, PROJECTS } from "@/lib/content";
+import { INDUSTRIES, PROJECTS } from "@/lib/content";
+import { toIstIso } from "@/lib/insights/format";
+import { getPublishedSummaries } from "@/lib/insights/service";
 import { SERVICES } from "@/lib/services";
 
 // Registry of published, canonical, indexable routes. Utility pages, redirects,
@@ -52,7 +54,7 @@ const changeFrequencyFor = (path: string): "weekly" | "monthly" | "yearly" => {
   return "monthly";
 };
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = new Map<string, string | undefined>();
   const add = (candidate: string, lastModified?: string) => {
     const path = candidate.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
@@ -69,7 +71,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   SERVICES.forEach((service) => add(`/services/${service.slug}`));
   INDUSTRIES.forEach((industry) => add(`/industries/${industry.slug}`));
   ROLES.forEach((role) => add(`/partners/${role.slug}`));
-  ARTICLES.forEach((article) => add(`/insights/${article.slug}`, article.dateModified));
+  // Published articles from the database; lastModified is the update date, else the publication date.
+  (await getPublishedSummaries()).forEach((a) => {
+    const changed = a.updatedAt ?? a.publishedAt;
+    add(`/insights/${a.slug}`, changed ? toIstIso(changed) : undefined);
+  });
   PROJECTS.forEach((project) => add(`/work/${project.slug}`));
 
   return [...routes].map(([path, lastModified]) => ({
