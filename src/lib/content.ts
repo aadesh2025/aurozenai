@@ -105,8 +105,6 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export { ARTICLES, type Article } from "./articles";
-
 export const FAQ_GROUPS: { group: string; link: string; items: { q: string; a: string }[] }[] = [
   { group: "AI consulting", link: "/services/ai-consulting", items: [{ q: "What does consulting produce?", a: "Written findings, a prioritized list, and a roadmap, scoped per engagement." }] },
   { group: "AI auditing", link: "/services/ai-audit", items: [{ q: "Is an audit a certification?", a: "No. It is an engineering assessment." }] },
