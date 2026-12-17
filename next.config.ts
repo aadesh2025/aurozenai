@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   poweredByHeader: false,
+  // Embedded Postgres used only for local development and tests.
+  serverExternalPackages: ["@electric-sql/pglite"],
   async headers() {
     const isDev = process.env.NODE_ENV === "development";
     const contentSecurityPolicy = [

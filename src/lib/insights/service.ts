@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { SITE } from "@/lib/site";
 import { getDb } from "./db";
 import { InsightsError } from "./errors";
+import { decodeBase64Image, fetchRemoteImage, storeImage, type UploadedImage } from "./images";
 import { readingTimeMinutes } from "./markdown";
 import { hashIp } from "./ratelimit";
 import { INSIGHTS_TAG, revalidateInsights } from "./revalidate";
@@ -16,6 +17,7 @@ import {
   slugify,
   slugSchema,
   updateArticleSchema,
+  uploadImageSchema,
 } from "./validation";
 
 /** Who is making a change. `ip` is the raw client IP; only its hash is stored. */
@@ -224,8 +226,19 @@ export async function deleteArticle(slug: string, ctx: ActorContext): Promise<{ 
   return { slug: current.slug, deleted: true };
 }
 
-export async function recordImageUpload(ctx: ActorContext) {
+/** Uploads from base64 or a public URL (MCP and JSON REST). */
+export async function uploadImage(input: unknown, ctx: ActorContext): Promise<UploadedImage> {
+  const v = uploadImageSchema.parse(input);
+  const buffer = v.base64 ? decodeBase64Image(v.base64) : await fetchRemoteImage(v.imageUrl!);
+  return uploadImageBuffer(buffer, v.alt, ctx);
+}
+
+/** Uploads raw bytes (REST multipart form). */
+export async function uploadImageBuffer(buffer: Buffer, alt: string, ctx: ActorContext): Promise<UploadedImage> {
+  if (!alt.trim()) throw new InsightsError("validation_error", "alt: required");
+  const result = await storeImage(buffer, alt);
   await audit("upload_image", null, ctx);
+  return result;
 }
 
 // ---------------------------------------------------------------- public (no token; published only)

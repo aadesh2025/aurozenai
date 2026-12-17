@@ -16,8 +16,11 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
+/** Slugs that would clash with fixed routes such as /api/articles/images. */
+export const RESERVED_SLUGS = new Set(["images", "feed", "md", "new", "admin"]);
+
 export function isValidSlug(value: string): boolean {
-  return typeof value === "string" && value.length > 0 && value.length <= SLUG_MAX && SLUG_PATTERN.test(value);
+  return typeof value === "string" && value.length > 0 && value.length <= SLUG_MAX && SLUG_PATTERN.test(value) && !RESERVED_SLUGS.has(value);
 }
 
 /** Lowercase-kebab version of a title, cut to the slug limit on a word boundary. */
@@ -111,3 +114,13 @@ export function findMarkdownProblems(markdown: string): string[] {
   }
   return problems;
 }
+
+export const uploadImageSchema = z
+  .object({
+    base64: z.string().min(1).optional().describe("The image file as base64 (a data: URL prefix is fine)."),
+    imageUrl: z.string().trim().refine(isHttpUrl, { message: "Must be an http(s) URL" }).optional().describe("A public http(s) URL of the image to copy into storage."),
+    alt: trimmed(300).describe("Alt text describing the image for screen readers. Required."),
+  })
+  .strict()
+  .refine((v) => Boolean(v.base64) !== Boolean(v.imageUrl), { message: "Provide exactly one of base64 or imageUrl" });
+export type UploadImageInput = z.infer<typeof uploadImageSchema>;
