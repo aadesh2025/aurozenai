@@ -31,7 +31,8 @@ export const hashIp = (ip: string | null) => (ip ? createHash("sha256").update(i
 /**
  * 30 write requests per minute per IP, shared across all Vercel instances through Upstash.
  * Runs before the token check, so token guessing is rate-limited too.
- * Fails closed in production if Upstash is not configured.
+ * Fails closed on Vercel (production and preview) if Upstash is not configured;
+ * off Vercel (local dev or a local production build) it falls back to an in-memory limiter.
  */
 export async function enforceWriteRateLimit(request: Request): Promise<void> {
   const ip = getClientIp(request);
@@ -42,7 +43,7 @@ export async function enforceWriteRateLimit(request: Request): Promise<void> {
     if (!result.success) throw new InsightsError("rate_limited", "Too many requests. Try again in a minute.");
     return;
   }
-  if (process.env.NODE_ENV === "production") {
+  if (process.env.VERCEL === "1") {
     throw new InsightsError("service_unavailable", "Rate limiting is not configured");
   }
   const now = Date.now();

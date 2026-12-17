@@ -4,7 +4,10 @@ import * as schema from "./schema";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
-let dbPromise: Promise<Db> | undefined;
+// Next.js bundles pages and route handlers separately, so this module can be loaded more than once
+// in the same server process. Keep one connection per process on globalThis; an embedded (pglite)
+// database must never be opened twice, or the copies go stale and then fail to start.
+const shared = globalThis as typeof globalThis & { __insightsDb?: Promise<Db> };
 let override: Db | undefined;
 
 /**
@@ -14,11 +17,11 @@ let override: Db | undefined;
  */
 export function getDb(): Promise<Db> {
   if (override) return Promise.resolve(override);
-  dbPromise ??= connect().catch((error) => {
-    dbPromise = undefined;
+  shared.__insightsDb ??= connect().catch((error) => {
+    shared.__insightsDb = undefined;
     throw error;
   });
-  return dbPromise;
+  return shared.__insightsDb;
 }
 
 async function connect(): Promise<Db> {
