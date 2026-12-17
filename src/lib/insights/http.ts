@@ -22,7 +22,7 @@ export const unauthorized = () => new InsightsError("unauthorized", "Unauthorize
 
 /**
  * Guard for anything that writes or reveals drafts:
- * 1) rate limit (30/min/IP, before the token so guessing is limited too), 2) bearer token.
+ * 1) rate limit (60/min/IP, before the token so guessing is limited too), 2) bearer token.
  */
 export async function requireAdmin(request: Request, actor: ActorContext["actor"]): Promise<ActorContext> {
   await enforceWriteRateLimit(request);

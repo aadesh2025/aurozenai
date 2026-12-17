@@ -116,7 +116,7 @@ function buildHandler(ctx: ActorContext) {
 }
 
 /**
- * Every MCP request: rate limit (30/min/IP) -> bearer token -> MCP.
+ * Every MCP request: rate limit (60/min/IP) -> bearer token -> MCP.
  * To add OAuth later (claude.ai custom connectors), replace requireAdmin here with mcp-handler's withMcpAuth;
  * the tools and the service layer do not change.
  */

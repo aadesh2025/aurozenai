@@ -18,13 +18,13 @@ describe("write rate limit", () => {
     expect(await code(enforceWriteRateLimit(req()))).toBe("service_unavailable");
   });
 
-  it("allows 30 writes a minute per IP, then blocks (local fallback)", async () => {
+  it("allows 60 writes a minute per IP, then blocks (local fallback)", async () => {
     vi.stubEnv("VERCEL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
     const { enforceWriteRateLimit, WRITE_LIMIT_PER_MINUTE } = await import("./ratelimit");
-    expect(WRITE_LIMIT_PER_MINUTE).toBe(30);
-    for (let i = 0; i < 30; i++) expect(await code(enforceWriteRateLimit(req()))).toBe("ok");
+    expect(WRITE_LIMIT_PER_MINUTE).toBe(60);
+    for (let i = 0; i < 60; i++) expect(await code(enforceWriteRateLimit(req()))).toBe("ok");
     expect(await code(enforceWriteRateLimit(req()))).toBe("rate_limited");
   });
 });

@@ -4,7 +4,7 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { getRedis } from "@/lib/redis";
 import { InsightsError } from "./errors";
 
-export const WRITE_LIMIT_PER_MINUTE = 30;
+export const WRITE_LIMIT_PER_MINUTE = 60;
 
 let limiter: Ratelimit | null | undefined;
 const devBuckets = new Map<string, { startedAt: number; count: number }>();
@@ -29,7 +29,7 @@ export function getClientIp(request: Request): string | null {
 export const hashIp = (ip: string | null) => (ip ? createHash("sha256").update(ip).digest("hex").slice(0, 32) : null);
 
 /**
- * 30 write requests per minute per IP, shared across all Vercel instances through Upstash.
+ * 60 write requests per minute per IP, shared across all Vercel instances through Upstash.
  * Runs before the token check, so token guessing is rate-limited too.
  * Fails closed on Vercel (production and preview) if Upstash is not configured;
  * off Vercel (local dev or a local production build) it falls back to an in-memory limiter.

@@ -16,7 +16,7 @@ or by sending simple web requests.
   - **REST API** at `https://aurozenai.com/api/articles`, for scripts or tools like curl.
 - When you publish, update or unpublish, the article page, the `/insights` list, the sitemap, the RSS feed and `llms.txt` update **within seconds**. No redeploy needed.
 - Every change is recorded in an audit log (what, which article, through MCP or API, and a scrambled IP).
-- Each IP address may make at most **30 write requests per minute**. An AI tool uses about 1 to 3 requests per action, so this only matters if something goes wrong in a loop.
+- Each IP address may make at most **60 write requests per minute**. An AI tool uses about 1 to 3 requests per action, so this only matters if something goes wrong in a loop.
 
 ---
 
