@@ -1,28 +1,44 @@
-import { neon } from "@neondatabase/serverless";
+import "server-only";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
-let db: Db | undefined;
+let dbPromise: Promise<Db> | undefined;
 let override: Db | undefined;
 
-export function getDb(): Db {
-  if (override) return override;
-  if (!db) {
-    const url = process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL is not set");
-    db = drizzle(neon(url), { schema }) as unknown as Db;
+/**
+ * Production: Neon over HTTP (DATABASE_URL=postgres://...).
+ * Local development only: DATABASE_URL=pglite:./.pglite runs an embedded Postgres in a project folder,
+ * migrated on first use, so testing never touches the real database.
+ */
+export function getDb(): Promise<Db> {
+  if (override) return Promise.resolve(override);
+  dbPromise ??= connect().catch((error) => {
+    dbPromise = undefined;
+    throw error;
+  });
+  return dbPromise;
+}
+
+async function connect(): Promise<Db> {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set");
+  if (url.startsWith("pglite:")) {
+    if (process.env.NODE_ENV === "production" && process.env.VERCEL === "1") throw new Error("pglite is for local development only");
+    const { PGlite } = await import("@electric-sql/pglite");
+    const { drizzle } = await import("drizzle-orm/pglite");
+    const { migrate } = await import("drizzle-orm/pglite/migrator");
+    const db = drizzle(new PGlite(url.slice("pglite:".length) || undefined), { schema });
+    await migrate(db, { migrationsFolder: "drizzle" });
+    return db as unknown as Db;
   }
-  return db;
+  const { neon } = await import("@neondatabase/serverless");
+  const { drizzle } = await import("drizzle-orm/neon-http");
+  return drizzle(neon(url), { schema }) as unknown as Db;
 }
 
 /** Tests only: point the service at an in-memory database. */
 export function setDbForTests(testDb: Db | undefined) {
   override = testDb;
-}
-
-export function hasDatabase(): boolean {
-  return Boolean(override || process.env.DATABASE_URL);
 }
