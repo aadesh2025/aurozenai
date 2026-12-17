@@ -53,3 +53,6 @@ next-env.d.ts
 
 # design references
 /image/
+
+# example env file is safe to commit (no real secrets)
+!.env.example
