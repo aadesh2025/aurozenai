@@ -101,9 +101,9 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Insights",
+    label: "Blog",
     items: [
-      { label: "Articles", href: "/insights" },
+      { label: "Latest articles", href: "/blog" },
       { label: "FAQs", href: "/resources/faq" },
     ],
   },

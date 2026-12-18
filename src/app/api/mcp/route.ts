@@ -34,7 +34,7 @@ function buildHandler(ctx: ActorContext) {
         "list_articles",
         {
           title: "List articles",
-          description: "List AUROZEN AI Insights articles (without bodies). Filter by status (draft | published | archived | all; default all), category, or tag. Each item has its live url when published.",
+          description: "List AUROZEN AI blog articles (without bodies). Filter by status (draft | published | archived | all; default all), category, or tag. Each item has its live url when published.",
           inputSchema: listFilterSchema,
         },
         async (args) => run(async () => ({ articles: await svc.listArticles(args) })),
@@ -54,7 +54,7 @@ function buildHandler(ctx: ActorContext) {
         "create_draft",
         {
           title: "Create draft",
-          description: `Create a new article as a DRAFT. It is never published by this tool and is not visible to the public until publish_article is called. If slug is omitted it is made from the title (lowercase-kebab, max 80 chars). The slug becomes the URL https://aurozenai.com/insights/<slug> and cannot change after the first publish.\n${FIELDS_HELP}\n\n${MARKDOWN_GUIDE}`,
+          description: `Create a new article as a DRAFT. It is never published by this tool and is not visible to the public until publish_article is called. If slug is omitted it is made from the title (lowercase-kebab, max 80 chars). The slug becomes the URL https://aurozenai.com/blog/<slug> and cannot change after the first publish.\n${FIELDS_HELP}\n\n${MARKDOWN_GUIDE}`,
           inputSchema: createDraftSchema,
         },
         async (args) => run(async () => ({ article: await svc.createDraft(args, ctx), next: "Review it with get_article, then call publish_article to make it live." })),
@@ -84,7 +84,7 @@ function buildHandler(ctx: ActorContext) {
         "publish_article",
         {
           title: "Publish article",
-          description: "Publish an article so it is public at https://aurozenai.com/insights/<slug>, in the listing, sitemap, RSS and llms.txt within seconds. Returns the live url. Publishing again after unpublish keeps the original publication date.",
+          description: "Publish an article so it is public at https://aurozenai.com/blog/<slug>, in the listing, sitemap, RSS and llms.txt within seconds. Returns the live url. Publishing again after unpublish keeps the original publication date.",
           inputSchema: slugInput,
         },
         async ({ slug }) => run(async () => ({ article: await svc.publishArticle(slug, ctx) })),

@@ -14,7 +14,7 @@ const STATIC_ROUTES: string[] = [
   "/auditing/audit-types",
   "/partners",
   "/work",
-  "/insights",
+  "/blog",
   "/resources/faq",
   "/technology-integrations",
   "/engineering-standards",
@@ -49,7 +49,7 @@ const priorityFor = (path: string): number => {
 };
 
 const changeFrequencyFor = (path: string): "weekly" | "monthly" | "yearly" => {
-  if (path === "/" || path === "/insights") return "weekly";
+  if (path === "/" || path === "/blog") return "weekly";
   if (path.startsWith("/legal")) return "yearly";
   return "monthly";
 };
@@ -74,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Published articles from the database; lastModified is the update date, else the publication date.
   (await getPublishedSummaries()).forEach((a) => {
     const changed = a.updatedAt ?? a.publishedAt;
-    add(`/insights/${a.slug}`, changed ? toIstIso(changed) : undefined);
+    add(`/blog/${a.slug}`, changed ? toIstIso(changed) : undefined);
   });
   PROJECTS.forEach((project) => add(`/work/${project.slug}`));
 

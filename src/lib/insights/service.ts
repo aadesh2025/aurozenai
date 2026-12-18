@@ -50,7 +50,7 @@ export type ArticleDto = {
 };
 export type ArticleSummary = Omit<ArticleDto, "bodyMarkdown">;
 
-export const articleUrl = (slug: string) => `${SITE.url}/insights/${slug}`;
+export const articleUrl = (slug: string) => `${SITE.url}/blog/${slug}`;
 const iso = (d: Date | string | null) => (d ? new Date(d).toISOString() : null);
 
 function toDto(row: ArticleRow): ArticleDto {

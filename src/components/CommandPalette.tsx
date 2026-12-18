@@ -19,7 +19,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     const m = new Map<string, Item>();
     SERVICES.forEach((s) => m.set(`/services/${s.slug}`, { label: s.name, href: `/services/${s.slug}`, group: "Services", hint: s.short }));
     INDUSTRIES.forEach((i) => m.set(`/industries/${i.slug}`, { label: i.name, href: `/industries/${i.slug}`, group: "Industries", hint: i.intro }));
-    articles.forEach((a) => m.set(`/insights/${a.slug}`, { label: a.title, href: `/insights/${a.slug}`, group: "Insights", hint: a.description }));
+    articles.forEach((a) => m.set(`/blog/${a.slug}`, { label: a.title, href: `/blog/${a.slug}`, group: "Blog", hint: a.description }));
     NAV.forEach((g) => g.items?.forEach((i) => !m.has(i.href) && m.set(i.href, { label: i.label, href: i.href, group: g.label, hint: i.desc })));
     [["Start a project", "/start-project"], ["Contact", "/contact"], ["Legal Centre", "/legal"]].forEach(([label, href]) => m.set(href, { label, href, group: "Quick links" }));
     return [...m.values()];

@@ -88,9 +88,10 @@ describe("formatting", () => {
     const html = render(md);
     expect(html).not.toContain("<h1");
     expect(extractHeadings(md)).toEqual([
-      { id: "start-here", label: "Start here" },
-      { id: "score-each-candidate", label: "Score each candidate" },
-      { id: "score-each-candidate-1", label: "Score each candidate" },
+      { id: "start-here", label: "Start here", level: 2 },
+      { id: "score-each-candidate", label: "Score each candidate", level: 2 },
+      { id: "detail", label: "Detail", level: 3 },
+      { id: "score-each-candidate-1", label: "Score each candidate", level: 2 },
     ]);
     for (const h of extractHeadings(md)) expect(html).toContain(`id="${h.id}"`);
   });
