@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ_GROUPS.flatMap((g) => g.items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } }))) }} />
-      <Hero title="Frequently Asked Questions" trail={[["Insights"], ["FAQs"]]} breadcrumbPath="/resources/faq" />
+      <Hero title="Frequently Asked Questions" trail={[["Blog", "/blog"], ["FAQs"]]} breadcrumbPath="/resources/faq" />
       <Section>
         <div className="space-y-8">
           {FAQ_GROUPS.map((g) => (

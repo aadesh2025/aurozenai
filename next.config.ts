@@ -41,8 +41,8 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      // Plain Markdown copy of each article for AI tools: /insights/<slug>.md
-      { source: "/insights/:slug([a-z0-9-]+).md", destination: "/insights/:slug/md" },
+      // Plain Markdown copy of each article for AI tools: /blog/<slug>.md
+      { source: "/blog/:slug([a-z0-9-]+).md", destination: "/blog/:slug/md" },
     ];
   },
   async redirects() {
@@ -53,6 +53,9 @@ const nextConfig: NextConfig = {
       { source: "/accessibility", destination: "/legal/accessibility", permanent: true },
       { source: "/partners/apply", destination: "/book/business-partnership", permanent: false },
       { source: "/products/botforge", destination: "/products/vicero", permanent: true },
+      // The blog used to live at /insights. Keep every old link (and its search ranking) working.
+      { source: "/insights", destination: "/blog", permanent: true },
+      { source: "/insights/:path*", destination: "/blog/:path*", permanent: true },
     ];
   },
   turbopack: {

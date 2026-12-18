@@ -10,11 +10,11 @@ export const INSIGHTS_TAG = "insights";
 export function revalidateInsights(slugs: string[] = []) {
   revalidateTag(INSIGHTS_TAG, { expire: 0 });
   for (const slug of new Set(slugs)) {
-    revalidatePath(`/insights/${slug}`);
-    revalidatePath(`/insights/${slug}/md`);
+    revalidatePath(`/blog/${slug}`);
+    revalidatePath(`/blog/${slug}/md`);
   }
-  revalidatePath("/insights");
+  revalidatePath("/blog");
   revalidatePath("/sitemap.xml");
-  revalidatePath("/insights/feed.xml");
+  revalidatePath("/blog/feed.xml");
   revalidatePath("/llms.txt");
 }

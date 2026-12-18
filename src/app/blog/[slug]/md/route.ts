@@ -5,7 +5,7 @@ import { articleUrl, getPublishedArticle } from "@/lib/insights/service";
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
-/** Plain Markdown version of a published article, for AI tools and readers (also served at /insights/<slug>.md). */
+/** Plain Markdown version of a published article, for AI tools and readers (also served at /blog/<slug>.md). */
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const a = await getPublishedArticle(slug);

@@ -148,11 +148,14 @@ function toSafeHast(markdown: string): HastRoot {
 }
 
 /** The h2 headings exactly as the article page renders them (same ids), for the table of contents. */
-export function extractHeadings(markdown: string): { id: string; label: string }[] {
-  const out: { id: string; label: string }[] = [];
+export type ArticleHeading = { id: string; label: string; level: 2 | 3 };
+
+/** Topics (h2) and subtopics (h3) for the "On this page" list. Ids match the rendered headings. */
+export function extractHeadings(markdown: string): ArticleHeading[] {
+  const out: ArticleHeading[] = [];
   visit(toSafeHast(markdown), "element", (node: Element) => {
-    if (node.tagName === "h2" && typeof node.properties?.id === "string" && !node.properties.className) {
-      out.push({ id: node.properties.id, label: hastToString(node).trim() });
+    if ((node.tagName === "h2" || node.tagName === "h3") && typeof node.properties?.id === "string" && !node.properties.className) {
+      out.push({ id: node.properties.id, label: hastToString(node).trim(), level: node.tagName === "h2" ? 2 : 3 });
     }
   });
   return out;

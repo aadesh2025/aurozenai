@@ -62,11 +62,11 @@ describe("article lifecycle", () => {
     await draft();
     const p = await svc.publishArticle("hello-world", ctx);
     expect(p.status).toBe("published");
-    expect(p.url).toBe("https://aurozenai.com/insights/hello-world");
+    expect(p.url).toBe("https://aurozenai.com/blog/hello-world");
     expect(p.publishedAt).not.toBeNull();
     expect(p.updatedAt).toBeNull();
     expect(revalidated.tags).toContain("insights");
-    expect(revalidated.paths).toEqual(expect.arrayContaining(["/insights/hello-world", "/insights", "/sitemap.xml", "/insights/feed.xml", "/llms.txt"]));
+    expect(revalidated.paths).toEqual(expect.arrayContaining(["/blog/hello-world", "/blog", "/sitemap.xml", "/blog/feed.xml", "/llms.txt"]));
     expect((await svc.getPublishedArticle("hello-world"))?.title).toBe("Hello World");
   });
 

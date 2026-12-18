@@ -1,6 +1,6 @@
 # Publishing Insights articles
 
-This guide explains how the AUROZEN AI blog (`/insights`) works and how you publish to it.
+This guide explains how the AUROZEN AI blog (`/blog`) works and how you publish to it.
 You do not need to write code. You publish by asking an AI tool (Claude Code or Cursor) to do it,
 or by sending simple web requests.
 
@@ -14,7 +14,7 @@ or by sending simple web requests.
 - There are two doors, both protected by the same token:
   - **MCP** at `https://aurozenai.com/api/mcp`, for AI tools like Claude Code and Cursor.
   - **REST API** at `https://aurozenai.com/api/articles`, for scripts or tools like curl.
-- When you publish, update or unpublish, the article page, the `/insights` list, the sitemap, the RSS feed and `llms.txt` update **within seconds**. No redeploy needed.
+- When you publish, update or unpublish, the article page, the `/blog` list, the sitemap, the RSS feed and `llms.txt` update **within seconds**. No redeploy needed.
 - Every change is recorded in an audit log (what, which article, through MCP or API, and a scrambled IP).
 - Each IP address may make at most **60 write requests per minute**. An AI tool uses about 1 to 3 requests per action, so this only matters if something goes wrong in a loop.
 
@@ -164,8 +164,8 @@ Common codes: `unauthorized` (missing or wrong token), `not_found`, `validation_
 |---|---|---|
 | `title` | yes | Shown as the page heading |
 | `description` | yes | Max **160 characters**. Shown under the title and in Google results |
-| `category` | yes | e.g. "AI Automation". Used for the category filter on `/insights` |
-| `slug` | no | The URL part: `/insights/<slug>`. Lowercase letters, numbers and single hyphens, max 80. Made from the title if you leave it out. **Cannot change after the first publish** (so links never break) |
+| `category` | yes | e.g. "AI Automation". Used for the category filter on `/blog` |
+| `slug` | no | The URL part: `/blog/<slug>`. Lowercase letters, numbers and single hyphens, max 80. Made from the title if you leave it out. **Cannot change after the first publish** (so links never break) |
 | `metaTitle` | no | Shorter title for Google (max 70) |
 | `tags` | no | Up to 12 lowercase words |
 | `coverImageUrl` + `coverImageAlt` | no | Use the URL from `upload_image`. Alt text is required when there is a cover |
@@ -237,12 +237,16 @@ Notes:
 
 ## 8. What the public (and Google, and AI tools) see
 
+The blog used to be called Insights and lived at `/insights`. Every old `/insights/...` link now redirects permanently to the same address under `/blog/...`, so nothing breaks and search rankings carry over.
+
+On an article page the text sits on the left (links inline, numbered Sources at the bottom) and a sticky "On this page" list of topics (`##`) and subtopics (`###`) sits on the right. An article without a cover image shows a branded placeholder tile with its category; images inside the text show their alt text as a caption.
+
 | Address | What |
 |---|---|
-| `/insights` | All published articles, newest first, with category filter, tags, search and pages of 12 |
-| `/insights/<slug>` | The article page |
-| `/insights/<slug>.md` | The same article as plain Markdown (for AI tools) |
-| `/insights/feed.xml` | RSS feed |
+| `/blog` | All published articles, newest first, with category filter, tags, search and pages of 12 |
+| `/blog/<slug>` | The article page |
+| `/blog/<slug>.md` | The same article as plain Markdown (for AI tools) |
+| `/blog/feed.xml` | RSS feed |
 | `/sitemap.xml` | Includes every published article with its last-changed date |
 | `/llms.txt` | Summary for AI assistants, listing every published article automatically |
 

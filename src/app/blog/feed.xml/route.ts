@@ -12,11 +12,11 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-<title>${escapeXml(`${SITE.name} Insights`)}</title>
-<link>${SITE.url}/insights</link>
+<title>${escapeXml(`${SITE.name} Blog`)}</title>
+<link>${SITE.url}/blog</link>
 <description>Practical articles on AI consulting, automation, agents, knowledge systems, voice, and integration.</description>
 <language>en</language>
-<atom:link href="${SITE.url}/insights/feed.xml" rel="self" type="application/rss+xml"/>
+<atom:link href="${SITE.url}/blog/feed.xml" rel="self" type="application/rss+xml"/>
 ${newest?.publishedAt ? `<lastBuildDate>${new Date(newest.updatedAt ?? newest.publishedAt).toUTCString()}</lastBuildDate>\n` : ""}${items
     .map((a) => {
       const url = articleUrl(a.slug);
