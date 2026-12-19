@@ -1,7 +1,11 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { MARKDOWN_GUIDE } from "@/lib/insights/guide";
-import { errorResponse, requireAdmin } from "@/lib/insights/http";
+import { bearerToken, isAuthorizedRequest } from "@/lib/insights/auth";
+import { errorResponse } from "@/lib/insights/http";
+import { verifyAccessToken } from "@/lib/insights/oauth";
+import { resourceMetadataUrl } from "@/lib/insights/oauth-http";
+import { enforceWriteRateLimit, getClientIp } from "@/lib/insights/ratelimit";
 import { toPublicError } from "@/lib/insights/errors";
 import * as svc from "@/lib/insights/service";
 import type { ActorContext } from "@/lib/insights/service";
@@ -115,19 +119,35 @@ function buildHandler(ctx: ActorContext) {
   );
 }
 
+const unauthorizedMcp = (request: Request) =>
+  Response.json(
+    { error: { code: "unauthorized", message: "Unauthorized" } },
+    {
+      status: 401,
+      headers: {
+        "Cache-Control": "no-store",
+        // Tells MCP clients (claude.ai connectors) where to start the OAuth sign-in.
+        "WWW-Authenticate": `Bearer realm="insights", resource_metadata="${resourceMetadataUrl(request)}"`,
+      },
+    },
+  );
+
 /**
- * Every MCP request: rate limit (60/min/IP) -> bearer token -> MCP.
- * To add OAuth later (claude.ai custom connectors), replace requireAdmin here with mcp-handler's withMcpAuth;
- * the tools and the service layer do not change.
+ * Every MCP request: rate limit (60/min/IP) -> credentials -> MCP.
+ * Two ways in: the admin bearer token (Claude Code, Cursor, scripts) or an OAuth access token issued
+ * to a connector the owner approved (claude.ai). Without either, a 401 points the client at the OAuth metadata.
  */
 async function handler(request: Request): Promise<Response> {
-  let ctx: ActorContext;
   try {
-    ctx = await requireAdmin(request, "mcp");
+    await enforceWriteRateLimit(request);
   } catch (error) {
     return errorResponse(error);
   }
-  return buildHandler(ctx)(request);
+  const ip = getClientIp(request);
+  if (isAuthorizedRequest(request)) return buildHandler({ actor: "mcp", ip })(request);
+  const token = bearerToken(request.headers.get("authorization"));
+  if (token && (await verifyAccessToken(token))) return buildHandler({ actor: "mcp", ip })(request);
+  return unauthorizedMcp(request);
 }
 
 export { handler as GET, handler as POST, handler as DELETE };

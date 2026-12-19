@@ -100,6 +100,33 @@ Restart Cursor. The same tools appear in Cursor's agent.
 
 ---
 
+## 4b. Connect claude.ai or Claude Duet (OAuth, no token pasted)
+
+claude.ai custom connectors sign in with OAuth instead of a fixed token. This site supports that at the same address, `https://aurozenai.com/api/mcp`. Claude Code, Cursor, scripts and the REST API keep working with the admin token exactly as before.
+
+**One-time setup (after this change is deployed and the database migration has run, see below):**
+
+1. In claude.ai, go to Settings, then Connectors, then **Add custom connector**.
+2. Name: `AUROZEN Insights`. URL: `https://aurozenai.com/api/mcp`. Leave any client ID and secret fields empty (the connector registers itself).
+3. Click **Connect**. A page on aurozenai.com opens and asks for your **admin token** (the same `INSIGHTS_ADMIN_TOKEN` as above). Type it there, and only there. Click **Approve connection**.
+4. You return to claude.ai, connected. Ask: "List my blog articles."
+
+**What is stored:** only hashed codes and tokens, in your Neon database. Access tokens last 1 hour and refresh themselves. A refresh token that is used twice disconnects the app.
+
+**See and disconnect connected apps** (admin token required; run in Git Bash):
+
+```bash
+curl -s https://aurozenai.com/api/oauth/connections -H "Authorization: Bearer $TOKEN"
+curl -s -X DELETE https://aurozenai.com/api/oauth/connections/<id> -H "Authorization: Bearer $TOKEN"
+curl -s -X DELETE https://aurozenai.com/api/oauth/connections -H "Authorization: Bearer $TOKEN"   # disconnect everything
+```
+
+Rotating the admin token (section 9) does not disconnect OAuth apps. Run the last command above as well.
+
+**Database migration:** this feature adds three tables (`oauth_clients`, `oauth_codes`, `oauth_tokens`). Run `npm run db:migrate` with the production `DATABASE_URL` once, before relying on OAuth. It only adds tables; it does not touch articles. Until then, the admin token keeps working and OAuth sign-in simply fails.
+
+**Preview deployments:** OAuth metadata uses the address a preview is reached at, so it can be tried there, but registrations and tokens are stored in the same database as production.
+
 ## 5. REST API examples (curl)
 
 Replace `YOUR_TOKEN`. On Windows, run these in **Git Bash** (PowerShell treats `curl` differently).
@@ -271,4 +298,4 @@ Do this straight away. It takes about five minutes.
 - Tests: `npm test`. Database migrations: `npm run db:generate` after changing `schema.ts`, then `npm run db:migrate`.
 - Local development without touching the real database: set `DATABASE_URL=pglite:./.pglite` in `.env.local`. It starts empty; create test articles with the REST API or MCP pointed at `http://localhost:3000`.
 - The original hardcoded articles were moved into the database once (December 2026); the one-time migration script was then removed. It is in the git history (`scripts/seed-insights.ts`) if ever needed.
-- Adding OAuth later (for claude.ai custom connectors): replace `requireAdmin` in `src/app/api/mcp/route.ts` with `mcp-handler`'s `withMcpAuth`. The tools and the service layer do not change.
+- OAuth for claude.ai custom connectors lives in `src/lib/insights/oauth.ts` (logic), `oauth-http.ts` (metadata and helpers) and `src/app/api/oauth/*`, `src/app/oauth/authorize`, `src/app/.well-known/*` (routes). `/api/mcp` accepts the admin token or an OAuth access token; the tools and the service layer are unchanged.
