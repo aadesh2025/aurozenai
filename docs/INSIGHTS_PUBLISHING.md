@@ -229,6 +229,7 @@ A sentence with a footnote.[^1]
 Notes:
 
 - Do not repeat the title as a heading; the page already shows it. A `#` heading is turned into `##`.
+- **FAQ for Google and AI search:** add a section headed `## Frequently asked questions` (or `## FAQ`) and write each question as a `###` heading with its answer under it. The article page then adds FAQPage structured data automatically (when there are at least two questions). No extra code or field is needed.
 - **YouTube:** use the 11-character ID from the video address (`youtube.com/watch?v=`**`dQw4w9WgXcQ`**). The video loads from youtube-nocookie.com, the privacy-friendly YouTube domain.
 - **Images:** upload first (`upload_image`), then paste the Markdown line it returns.
 - Links to other websites automatically get `rel="noopener noreferrer"` for safety.
