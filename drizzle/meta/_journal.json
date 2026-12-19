@@ -8,6 +8,13 @@
       "when": 1797527773173,
       "tag": "0000_init_insights",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797703592585,
+      "tag": "0001_oauth_mcp",
+      "breakpoints": true
     }
   ]
 }
