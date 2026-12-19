@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Toc } from "@/components/Toc";
 import { Container, Crumbs, FinalCta, Related, Section } from "@/components/ui";
 import { formatArticleDate, toIstDate, toIstIso } from "@/lib/insights/format";
-import { extractHeadings } from "@/lib/insights/markdown";
+import { extractFaqs, extractHeadings } from "@/lib/insights/markdown";
 import { articleUrl, getPublishedArticle, getPublishedSummaries } from "@/lib/insights/service";
 import { createPageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -97,11 +97,22 @@ export default async function Article({ params }: P) {
     url,
   };
 
+  // An article with a "Frequently asked questions" section also gets FAQPage data for search and AI answer engines.
+  const faqs = extractFaqs(a.bodyMarkdown);
+  const faqLd = faqs.length >= 2
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": `${url}/#faq`,
+        mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+      }
+    : null;
+
   const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
   return (
     <>
-      <JsonLd data={ld} />
+      <JsonLd data={faqLd ? [ld, faqLd] : ld} />
       <header className="pt-28 md:pt-36">
         <Container>
           <Crumbs trail={[["Blog", "/blog"], [a.category]]} currentPath={`/blog/${a.slug}`} currentLabel={a.title} />

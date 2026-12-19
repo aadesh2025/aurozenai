@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ArticleMarkdown } from "@/components/ArticleMarkdown";
-import { extractHeadings, readingTimeMinutes } from "./markdown";
+import { extractFaqs, extractHeadings, readingTimeMinutes } from "./markdown";
 
 const render = (md: string) => renderToStaticMarkup(<ArticleMarkdown markdown={md} />);
 
@@ -99,5 +99,27 @@ describe("formatting", () => {
   it("computes reading time like the original pages", () => {
     expect(readingTimeMinutes("word ".repeat(100))).toBe(2);
     expect(readingTimeMinutes("word ".repeat(1000))).toBe(5);
+  });
+});
+
+describe("extractFaqs", () => {
+  it("reads questions and answers from the FAQ section only", () => {
+    const md = [
+      "## Intro", "", "### Not a question", "", "Body text.", "",
+      "## Frequently asked questions", "",
+      "### What is it?", "", "It is a **thing** with a [link](https://example.com).", "", "More detail.", "",
+      "### Empty one?", "",
+      "### Why?", "", "- one", "- two", "",
+      "## About us", "", "### Who?", "", "Us.",
+    ].join("\n");
+    expect(extractFaqs(md)).toEqual([
+      { question: "What is it?", answer: "It is a thing with a link. More detail." },
+      { question: "Why?", answer: "one two" },
+    ]);
+  });
+
+  it("accepts a plain FAQ heading and returns nothing without one", () => {
+    expect(extractFaqs("## FAQ\n\n### Q?\n\nA.")).toEqual([{ question: "Q?", answer: "A." }]);
+    expect(extractFaqs("## Intro\n\n### Q?\n\nA.")).toEqual([]);
   });
 });

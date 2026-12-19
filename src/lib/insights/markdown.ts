@@ -10,7 +10,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified, type PluggableList } from "unified";
-import { visit } from "unist-util-visit";
+import { SKIP, visit } from "unist-util-visit";
 import { YOUTUBE_ID_PATTERN } from "./validation";
 
 export const SITE_HOSTS = new Set(["aurozenai.com", "www.aurozenai.com"]);
@@ -158,6 +158,56 @@ export function extractHeadings(markdown: string): ArticleHeading[] {
       out.push({ id: node.properties.id, label: hastToString(node).trim(), level: node.tagName === "h2" ? 2 : 3 });
     }
   });
+  return out;
+}
+
+/** A question and its answer, as written under the article's FAQ section. */
+export type ArticleFaq = { question: string; answer: string };
+
+const FAQ_HEADING = /^(frequently asked questions|faqs?)$/i;
+
+/** Readable text of one block: paragraphs, list items and table cells are joined with spaces, not glued together. */
+function blockText(node: RootContent): string {
+  const parts: string[] = [];
+  visit(node, (n) => {
+    if (n.type === "paragraph" || n.type === "code" || n.type === "tableCell") {
+      parts.push(mdastToString(n));
+      return SKIP;
+    }
+  });
+  return parts.length ? parts.join(" ") : mdastToString(node);
+}
+
+/**
+ * Questions and answers for FAQPage structured data.
+ * Reads the `## Frequently asked questions` (or `## FAQ`) section: each `###` heading is a question and the
+ * text under it, up to the next `###` or `##`, is its answer. Empty answers are skipped.
+ */
+export function extractFaqs(markdown: string): ArticleFaq[] {
+  const tree = unified().use(remarkParse).use(remarkGfm).use(remarkDirective).parse(markdown);
+  const out: ArticleFaq[] = [];
+  let inFaq = false;
+  let current: { question: string; parts: string[] } | null = null;
+  const flush = () => {
+    const answer = current?.parts.join(" ").replace(/\s+/g, " ").trim();
+    if (current && current.question && answer) out.push({ question: current.question, answer });
+    current = null;
+  };
+  for (const node of tree.children) {
+    if (node.type === "heading" && node.depth <= 2) {
+      flush();
+      inFaq = FAQ_HEADING.test(mdastToString(node).trim());
+      continue;
+    }
+    if (!inFaq) continue;
+    if (node.type === "heading" && node.depth === 3) {
+      flush();
+      current = { question: mdastToString(node).trim(), parts: [] };
+      continue;
+    }
+    if (current) current.parts.push(blockText(node));
+  }
+  flush();
   return out;
 }
 
