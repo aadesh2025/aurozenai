@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { CommandPaletteHost } from "@/components/CommandPaletteHost";
 import { MobileBar } from "@/components/MobileBar";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE } from "@/lib/site";
+import { FOUNDER, SITE } from "@/lib/site";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap" });
@@ -88,7 +88,18 @@ const ORG = {
         "AI integration",
         "Business process automation",
       ],
+      founder: { "@id": FOUNDER.id },
       ...(SITE.social.length ? { sameAs: SITE.social } : {}),
+    },
+    {
+      "@type": "Person",
+      "@id": FOUNDER.id,
+      name: FOUNDER.name,
+      alternateName: FOUNDER.alternateName,
+      jobTitle: FOUNDER.jobTitle,
+      url: FOUNDER.url,
+      worksFor: { "@id": `${SITE.url}/#org` },
+      sameAs: FOUNDER.sameAs,
     },
     { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: SITE.url, name: SITE.name, publisher: { "@id": `${SITE.url}/#org` }, inLanguage: "en" },
   ],
