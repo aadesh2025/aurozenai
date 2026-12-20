@@ -11,7 +11,7 @@ import { formatArticleDate, toIstDate, toIstIso } from "@/lib/insights/format";
 import { extractFaqs, extractHeadings } from "@/lib/insights/markdown";
 import { articleUrl, getPublishedArticle, getPublishedSummaries } from "@/lib/insights/service";
 import { createPageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { FOUNDER, SITE } from "@/lib/site";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -67,6 +67,7 @@ export default async function Article({ params }: P) {
   const headings = extractHeadings(a.bodyMarkdown);
   const url = articleUrl(a.slug);
   const isOrgAuthor = a.author === SITE.name;
+  const isFounderAuthor = a.author === FOUNDER.name || a.author === FOUNDER.alternateName;
 
   const ld = {
     "@context": "https://schema.org",
@@ -84,7 +85,9 @@ export default async function Article({ params }: P) {
     image: [a.coverImageUrl ?? `${SITE.url}/opengraph-image`],
     author: isOrgAuthor
       ? { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url }
-      : { "@type": "Person", name: a.author },
+      : isFounderAuthor
+        ? { "@type": "Person", "@id": FOUNDER.id, name: FOUNDER.name, url: FOUNDER.url, jobTitle: FOUNDER.jobTitle, worksFor: { "@id": `${SITE.url}/#org` }, sameAs: FOUNDER.sameAs }
+        : { "@type": "Person", name: a.author },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE.url}/#org`,

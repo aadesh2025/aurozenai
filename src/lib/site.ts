@@ -16,6 +16,21 @@ if (CANONICAL_URL !== FALLBACK_URL) {
   throw new Error(`NEXT_PUBLIC_SITE_URL must be ${FALLBACK_URL}`);
 }
 
+// The founder as a named, verifiable person. Used for the Organization's founder,
+// the About page, and Article author schema when an article is credited to him.
+// sameAs lists his own public profiles only.
+export const FOUNDER = {
+  name: "M.S. Sree Aadesh",
+  alternateName: "Aadesh",
+  jobTitle: "Founder",
+  id: `${CANONICAL_URL}/company/about#founder`,
+  url: `${CANONICAL_URL}/company/about`,
+  sameAs: [
+    "https://www.linkedin.com/in/m-s-sree-aadesh-664a8a369",
+    "https://github.com/aadesh2025",
+  ],
+};
+
 export const SITE = {
   name: "AUROZEN AI",
   url: CANONICAL_URL,
